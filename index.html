@@ -462,8 +462,6 @@
             line-height: 1.48;
         }
 
-        .mail-reply-box.danger-box { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.6); }
-
         .client-speech {
             background: rgba(255, 255, 255, 0.03);
             border-left: 3px solid var(--accent-gold);
@@ -652,6 +650,15 @@
         .kpi-mini-card small { display: block; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 0.25rem; }
         .kpi-mini-card strong { font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; }
 
+        .promo-preview-img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #05070a;
+            border: 1px solid var(--border-color);
+        }
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -759,7 +766,7 @@
                         <span id="home-day-schedule-label">Arrivo & Montaggio</span>
                     </div>
                     <div class="day-item">
-                        <label>Limite Casuale Spettacolo</label>
+                        <label>Capienza Sala (600 Max)</label>
                         <span id="home-capacity-text">0 / 600 Posti</span>
                         <div class="capacity-bar-wrap">
                             <div class="capacity-bar-fill" id="home-capacity-bar"></div>
@@ -811,7 +818,7 @@
                     <div>
                         <div class="tile-icon">03</div>
                         <div class="tile-title">Sportello Biglietteria POS</div>
-                        <div class="tile-desc">Limite casuale biglietti, esaudimento automatico richieste e chiusura cassa con recap su Discord.</div>
+                        <div class="tile-desc">Capienza 600 posti (affluenza realistica per giorno), esaudimento automatico richieste e chiusura cassa su Discord.</div>
                     </div>
                     <div class="tile-footer">Apri Cassa <span>&rarr;</span></div>
                 </div>
@@ -820,7 +827,7 @@
                     <div>
                         <div class="tile-icon">04</div>
                         <div class="tile-title">Ufficio Direzione & Webhook</div>
-                        <div class="tile-desc">Dati fiscali, sigilli SIAE e configurazione Webhook Discord (Chiusura Cassa e Recap Tour).</div>
+                        <div class="tile-desc">Aggiungi/rimuovi denaro, cambia data anche indietro, gestisci i Webhook Discord (Cassa, Tour e 3 Pubblicità).</div>
                     </div>
                     <div class="tile-footer">Apri Ufficio <span>&rarr;</span></div>
                 </div>
@@ -841,6 +848,15 @@
                         <div class="tile-desc">Modifica tariffe Palco, Poltrona Centrale e Poltrona Laterale e avvia verifiche di Polizia Locale o Ispettore SIAE.</div>
                     </div>
                     <div class="tile-footer">Modifica Listino <span>&rarr;</span></div>
+                </div>
+
+                <div class="tile-card" onclick="showView('pubblicita')">
+                    <div>
+                        <div class="tile-icon">07</div>
+                        <div class="tile-title">Pubblicità & Broadcast Discord</div>
+                        <div class="tile-desc">Carica cartellone o biglietto, scrivi la didascalia e invia con un solo clic a tutti e 3 i Webhook collegati.</div>
+                    </div>
+                    <div class="tile-footer">Apri Pubblicità <span>&rarr;</span></div>
                 </div>
             </div>
         </div>
@@ -1021,7 +1037,7 @@
             <div class="section-header">
                 <div class="section-title">
                     <h2>BIGLIETTERIA & SPORTELLO POS SIAE</h2>
-                    <p>Limite casuale spettacolo: <strong id="cassa-limit-label" style="color:var(--accent-gold);">600 posti</strong> • Piazza: <strong id="cassa-city-label" style="color:#fff;">Castrignano</strong> • Affluenza: <strong id="cassa-affluenza-detail" style="color:var(--accent-gold);">100%</strong></p>
+                    <p>Capienza: <strong style="color:var(--accent-gold);">600 posti</strong> • Piazza: <strong id="cassa-city-label" style="color:#fff;">Castrignano</strong> • Affluenza: <strong id="cassa-affluenza-detail" style="color:var(--accent-gold);">100%</strong></p>
                 </div>
                 <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
                     <button class="btn-outline" onclick="fulfillClientAutomatically(true)">Esaudisci & Emetti Auto</button>
@@ -1035,7 +1051,7 @@
             <div class="day-control-banner" style="margin-bottom: 1.4rem;">
                 <div class="day-info">
                     <div class="day-item">
-                        <label>Venduti / Limite Casuale</label>
+                        <label>Venduti / Capienza Sala</label>
                         <span id="cassa-seats-display">0 / 600 Posti</span>
                         <div class="capacity-bar-wrap">
                             <div class="capacity-bar-fill" id="cassa-capacity-bar"></div>
@@ -1203,12 +1219,12 @@
             </div>
         </div>
 
-        <!-- VIEW 5: UFFICIO DIREZIONE + WEBHOOK DISCORD -->
+        <!-- VIEW 5: UFFICIO DIREZIONE + MOVIMENTI DENARO + DATA LIBERA + WEBHOOK DISCORD -->
         <div id="view-ufficio" class="view-panel">
             <div class="section-header">
                 <div class="section-title">
-                    <h2>UFFICIO DIREZIONE • ANAGRAFICA, WEBHOOK DISCORD & CONTI</h2>
-                    <p>Footer Discord impostato su: <strong style="color:var(--accent-gold);">reparto direzionale - Castrignano Production</strong></p>
+                    <h2>UFFICIO DIREZIONE • ANAGRAFICA, CASSA, DATA & WEBHOOK</h2>
+                    <p>Il nome del Webhook resta quello impostato su Discord • Footer: <strong style="color:var(--accent-gold);">reparto direzionale - Castrignano Production</strong></p>
                 </div>
                 <button class="nav-btn" onclick="showView('home')">Indietro</button>
             </div>
@@ -1229,7 +1245,7 @@
                         <div class="form-group"><label>Indirizzo PEC Direzione</label><input type="text" id="off-pec" class="form-control" oninput="saveOfficeData(true)"></div>
                     </div>
 
-                    <div class="cassa-card-header" style="margin-top:0.4rem;"><h3>WEBHOOK DISCORD</h3></div>
+                    <div class="cassa-card-header" style="margin-top:0.4rem;"><h3>WEBHOOK DISCORD (CHIUSURA, TOUR & 3 PUBBLICITÀ)</h3></div>
                     <div class="form-group">
                         <label>Webhook Discord — Chiusura Cassa & Recap Settori</label>
                         <input type="url" id="off-webhook-cassa" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)">
@@ -1237,6 +1253,20 @@
                     <div class="form-group">
                         <label>Webhook Discord — Recap Tour / Nuova Piazza</label>
                         <input type="url" id="off-webhook-tour" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)">
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>Pubblicità Webhook #1</label>
+                            <input type="url" id="off-webhook-pub1" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)">
+                        </div>
+                        <div class="form-group">
+                            <label>Pubblicità Webhook #2</label>
+                            <input type="url" id="off-webhook-pub2" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)">
+                        </div>
+                        <div class="form-group">
+                            <label>Pubblicità Webhook #3</label>
+                            <input type="url" id="off-webhook-pub3" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)">
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -1256,6 +1286,44 @@
                         <div class="kpi-mini-card"><small>Totale Pagamenti</small><strong id="off-total-out" style="color:var(--danger);">€ 0.00</strong></div>
                         <div class="kpi-mini-card"><small>Cassa Attuale</small><strong id="off-cassa-now" style="color:var(--accent-gold);">€ 0.00</strong></div>
                     </div>
+
+                    <div class="proroga-box">
+                        <strong style="font-size:0.82rem; color:var(--accent-gold); text-transform:uppercase;">AGGIUNGI O RIMUOVI DENARO LIBERAMENTE</strong>
+                        <div class="form-row-3" style="margin-bottom:0;">
+                            <div class="form-group" style="margin:0;">
+                                <label>Tipo Operazione</label>
+                                <select id="money-op-type" class="form-control">
+                                    <option value="ENTRATA">Aggiungi (+)</option>
+                                    <option value="USCITA">Rimuovi (-)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label>Importo (€)</label>
+                                <input type="number" id="money-op-amount" class="form-control" min="0.01" step="0.01" placeholder="100.00">
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label>Causale</label>
+                                <input type="text" id="money-op-desc" class="form-control" placeholder="Es. Sponsor / Rimborso">
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-gold" onclick="applyManualMoneyAdjustment()">Applica Movimento Cassa</button>
+                        </div>
+                    </div>
+
+                    <div class="proroga-box">
+                        <strong style="font-size:0.82rem; color:var(--accent-gold); text-transform:uppercase;">IMPOSTA DATA LIBERA (ANCHE INDIETRO)</strong>
+                        <div class="form-row-2" style="margin-bottom:0;">
+                            <div class="form-group" style="margin:0;">
+                                <label>Nuova Data Operativa</label>
+                                <input type="date" id="manual-date-input" class="form-control">
+                            </div>
+                            <div class="form-group" style="margin:0; justify-content:flex-end;">
+                                <button class="btn-outline" onclick="applyManualDate()">Imposta Data</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group" style="margin-bottom:0;">
                         <label>Storico Codici Sigillo SIAE Acquistati</label>
                         <div id="off-seal-history" style="font-family:'JetBrains Mono', monospace; font-size:0.76rem; color:var(--text-muted); background:var(--bg-input); padding:0.65rem 0.8rem; border-radius:8px; border:1px solid var(--border-color);"></div>
@@ -1357,6 +1425,55 @@
                 </div>
             </div>
         </div>
+
+        <!-- VIEW 9: PUBBLICITÀ & BROADCAST 3 WEBHOOK -->
+        <div id="view-pubblicita" class="view-panel">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>PUBBLICITÀ • CARTELLONI & BIGLIETTI SU 3 WEBHOOK DISCORD</h2>
+                    <p>Un solo tasto invia il messaggio a tutti e 3 i Webhook configurati in Ufficio Direzione</p>
+                </div>
+                <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+                    <button class="btn-outline" onclick="showView('ufficio')">Configura 3 Webhook</button>
+                    <button class="nav-btn" onclick="showView('home')">Indietro</button>
+                </div>
+            </div>
+
+            <div class="two-col-equal">
+                <div class="cassa-card">
+                    <div class="cassa-card-header"><h3>CREA ANNUNCIO PUBBLICITARIO</h3></div>
+                    <div class="form-group">
+                        <label>Titolo Annuncio</label>
+                        <input type="text" id="promo-title-input" class="form-control" value="Circo M. Orfei — Nuove Repliche!">
+                    </div>
+                    <div class="form-group">
+                        <label>Didascalia / Testo Promo</label>
+                        <textarea id="promo-caption-input" class="form-control" rows="4" placeholder="Scrivi qui la didascalia, orari, tagliandi ridotti...">Venite a scoprire lo spettacolo del Circo M. Orfei! Biglietti interi e ridotti disponibili alla cassa.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Carica Cartellone / Biglietto (File Immagine)</label>
+                        <input type="file" id="promo-file-input" class="form-control" accept="image/*" onchange="handlePromoFileChange(event)">
+                    </div>
+                    <div class="form-group">
+                        <label>Oppure URL Immagine Pubblica (necessario per mostrare l'immagine nell'embed Discord)</label>
+                        <input type="url" id="promo-url-input" class="form-control" placeholder="https://..." oninput="updatePromoPreview()">
+                    </div>
+                    <button class="btn-gold" style="width:100%; justify-content:center; padding:0.95rem;" onclick="sendPromoToAllThreeWebhooks()">
+                        Invia Pubblicità a Tutti e 3 i Webhook
+                    </button>
+                </div>
+
+                <div class="cassa-card">
+                    <div class="cassa-card-header"><h3>ANTEPRIMA CARTELLONE / EMBED</h3></div>
+                    <img id="promo-preview-img" class="promo-preview-img" alt="Anteprima cartellone" style="display:none;">
+                    <div class="discord-preview-box" style="border-left-color:var(--info);">
+                        <strong id="promo-preview-title" style="color:#fff; font-size:0.95rem;">Circo M. Orfei — Nuove Repliche!</strong>
+                        <p id="promo-preview-caption" style="margin-top:0.4rem; white-space:pre-wrap;"></p>
+                        <div class="discord-preview-footer">reparto direzionale - Castrignano Production</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- MODALE CHIUSURA CASSA -->
@@ -1410,16 +1527,12 @@
     <script>
         const MAX_CAPACITY = 600;
         const DISCORD_FOOTER = "reparto direzionale - Castrignano Production";
-        const STORAGE_KEY = "CIRCO_M_ORFEI_RP_REALISTIC_V3";
+        const STORAGE_KEY = "CIRCO_M_ORFEI_RP_REALISTIC_V4";
         let protoCounter = 101;
         let draftDays = [];
         let mailFilter = "ALL";
         let selectedMailId = null;
-        let limitAlertShownForShow = false;
-
-        function rollRandomTicketLimit() {
-            return Math.floor(Math.random() * (600 - 320 + 1)) + 320;
-        }
+        let promoFileDataUrl = "";
 
         function generateNewSealCode() {
             return "SIAE-MO-" + Math.floor(100000 + Math.random() * 900000);
@@ -1586,7 +1699,10 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                 address: "Via Roma 12, Castrignano",
                 pec: "direzione@pec.castrignanoproduction.it",
                 webhookCassa: "",
-                webhookTour: ""
+                webhookTour: "",
+                webhookPub1: "",
+                webhookPub2: "",
+                webhookPub3: ""
             };
 
             const initialSeal = "SIAE-MO-741920";
@@ -1601,7 +1717,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                 plannedDepartureDate: "2026-12-24",
                 overstayDaysSent: 0,
                 weather: "Soleggiato",
-                showTicketLimit: rollRandomTicketLimit(),
                 seatsSold: 0,
                 showRevenue: 0,
                 sectorSold: { palco: 0, centrale: 0, laterale: 0 },
@@ -1631,10 +1746,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         }
 
         let gameState = getDefaultState();
-
-        function getActiveLimit() {
-            return Math.min(MAX_CAPACITY, Math.max(100, gameState.showTicketLimit || rollRandomTicketLimit()));
-        }
 
         function computeAffluenzaMultiplier() {
             let mult = 1.0;
@@ -1686,7 +1797,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             draftDays = [];
             protoCounter = 101;
             selectedMailId = null;
-            limitAlertShownForShow = false;
             initTourPlannerDefaults();
             updateHeader();
             updatePricesDisplay();
@@ -1729,6 +1839,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             if (viewId === 'ufficio') renderOfficeView();
             if (viewId === 'finanze') renderFinancesTable();
             if (viewId === 'admin') syncAdminInputs();
+            if (viewId === 'pubblicita') updatePromoPreview();
             saveToStorage();
         }
 
@@ -1759,38 +1870,33 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         }
 
         function updateCapacityUI() {
-            const lim = getActiveLimit();
-            const pct = Math.min(100, (gameState.seatsSold / lim) * 100);
-            const color = pct >= 100 ? 'var(--danger)' : (pct >= 80 ? 'var(--warning)' : 'var(--success)');
-            document.getElementById('head-seats').innerText = `${gameState.seatsSold} / ${lim}`;
-            document.getElementById('home-capacity-text').innerText = `${gameState.seatsSold} / ${lim} Posti (Limite Casuale)`;
+            const pct = Math.min(100, (gameState.seatsSold / MAX_CAPACITY) * 100);
+            const color = pct >= 95 ? 'var(--danger)' : (pct >= 75 ? 'var(--warning)' : 'var(--success)');
+            document.getElementById('head-seats').innerText = `${gameState.seatsSold} / ${MAX_CAPACITY}`;
+            document.getElementById('home-capacity-text').innerText = `${gameState.seatsSold} / ${MAX_CAPACITY} Posti`;
             const homeBar = document.getElementById('home-capacity-bar');
             homeBar.style.width = pct + '%';
             homeBar.style.background = color;
 
             const cassaSeats = document.getElementById('cassa-seats-display');
             const cassaBar = document.getElementById('cassa-capacity-bar');
-            const cassaLimitLbl = document.getElementById('cassa-limit-label');
             if (cassaSeats && cassaBar) {
-                cassaSeats.innerText = `${gameState.seatsSold} / ${lim} Posti`;
+                cassaSeats.innerText = `${gameState.seatsSold} / ${MAX_CAPACITY} Posti`;
                 cassaBar.style.width = pct + '%';
                 cassaBar.style.background = color;
             }
-            if (cassaLimitLbl) cassaLimitLbl.innerText = `${lim} posti (casuale)`;
         }
 
         function resetShowSeats() {
             gameState.seatsSold = 0;
             gameState.showRevenue = 0;
-            gameState.showTicketLimit = rollRandomTicketLimit();
             gameState.sectorSold = { palco: 0, centrale: 0, laterale: 0 };
             gameState.sectorBreakdown = { palco_int: 0, palco_rid: 0, centrale_int: 0, centrale_rid: 0, laterale_int: 0, laterale_rid: 0 };
-            limitAlertShownForShow = false;
             updateCapacityUI();
             updateSectorSoldDisplay();
             calcOrderTotal();
             saveToStorage();
-            showToast(`Nuovo spettacolo avviato! Limite casuale: ${gameState.showTicketLimit} posti.`, "success");
+            showToast("Nuovo spettacolo avviato (capienza 600 posti).", "success");
         }
 
         function isOverstayingPiazza() {
@@ -1853,22 +1959,21 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             if (stEl) stEl.innerText = `${gameState.stockInteri} / ${gameState.stockRidotti} pz`;
         }
 
-        function nextDay() {
-            gameState.realDate = addDaysIso(gameState.realDate, 1);
-            gameState.piazzaDayElapsed++;
+        function applyDateChange(newIso) {
+            const activeTour = gameState.tours.find(t => t.city.toLowerCase() === gameState.piazza.toLowerCase());
+            const arrIso = activeTour ? activeTour.arrivalDate : gameState.realDate;
+            gameState.realDate = newIso;
+            gameState.piazzaDayElapsed = Math.max(1, Math.round((parseIsoDate(newIso) - parseIsoDate(arrIso)) / 86400000) + 1);
             gameState.seatsSold = 0;
             gameState.showRevenue = 0;
-            gameState.showTicketLimit = rollRandomTicketLimit();
             gameState.sectorSold = { palco: 0, centrale: 0, laterale: 0 };
             gameState.sectorBreakdown = { palco_int: 0, palco_rid: 0, centrale_int: 0, centrale_rid: 0, laterale_int: 0, laterale_rid: 0 };
-            limitAlertShownForShow = false;
 
             if (isOverstayingPiazza()) {
                 const diffDays = Math.max(1, Math.round((parseIsoDate(gameState.realDate) - parseIsoDate(gameState.plannedDepartureDate)) / 86400000));
                 if (diffDays > gameState.overstayDaysSent) {
                     const addedOverstayDays = diffDays - gameState.overstayDaysSent;
                     gameState.overstayDaysSent = diffDays;
-                    const activeTour = gameState.tours.find(t => t.city.toLowerCase() === gameState.piazza.toLowerCase());
                     const dailyFee = activeTour ? (activeTour.dailySoilFee || 85) : 85;
                     const loc = activeTour ? activeTour.location : "Area Spettacoli";
                     const extraFee = Number((addedOverstayDays * dailyFee * 1.25).toFixed(2));
@@ -1878,12 +1983,40 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                     showToast(`ATTENZIONE: superata la scadenza! PEC dal Comune di ${gameState.piazza} (+€ ${extraFee.toFixed(2)}).`, "error");
                 }
             } else {
-                showToast(`Avanzato al ${formatItDate(gameState.realDate)}.`, "info");
+                gameState.overstayDaysSent = 0;
             }
 
             syncSiaePostShowMailWithIncassi();
             updateHeader();
             generateClient();
+        }
+
+        function nextDay() {
+            applyDateChange(addDaysIso(gameState.realDate, 1));
+            showToast(`Data aggiornata al ${formatItDate(gameState.realDate)}.`, "info");
+        }
+
+        function applyManualDate() {
+            const val = document.getElementById('manual-date-input').value;
+            if (!val) return showToast("Seleziona una data valida.", "error");
+            applyDateChange(val);
+            showToast(`Data impostata su ${formatItDate(val)}.`, "success");
+        }
+
+        function applyManualMoneyAdjustment() {
+            const type = document.getElementById('money-op-type').value;
+            const amount = parseFloat(document.getElementById('money-op-amount').value);
+            const desc = (document.getElementById('money-op-desc').value || "").trim() || (type === "ENTRATA" ? "Versamento manuale Ufficio" : "Prelievo manuale Ufficio");
+            if (!amount || amount <= 0) return showToast("Inserisci un importo maggiore di 0.", "error");
+            if (type === "USCITA" && gameState.cassa < amount) return showToast("Fondi insufficienti in cassa!", "error");
+            if (type === "ENTRATA") gameState.cassa += amount;
+            else gameState.cassa -= amount;
+            addTransaction(type, desc, amount);
+            document.getElementById('money-op-amount').value = "";
+            document.getElementById('money-op-desc').value = "";
+            updateHeader();
+            renderOfficeView();
+            showToast(`${type === "ENTRATA" ? "Aggiunti" : "Rimossi"} € ${amount.toFixed(2)}.`, "success");
         }
 
         function updateWeather() {
@@ -1892,17 +2025,14 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             generateClient();
         }
 
-        /* DISCORD WEBHOOKS (EMBED STILE SCREEN) */
+        /* DISCORD WEBHOOKS (NOME PROPRIO DEL WEBHOOK SU DISCORD) */
         async function postDiscordEmbed(webhookUrl, embed) {
             const cleanUrl = (webhookUrl || "").trim();
             if (!cleanUrl) {
                 showToast("Webhook Discord non configurato in Ufficio Direzione.", "error");
                 return false;
             }
-            const payload = {
-                username: gameState.office.company || "Castrignano Production",
-                embeds: [embed]
-            };
+            const payload = { embeds: [embed] };
             try {
                 const res = await fetch(cleanUrl, {
                     method: "POST",
@@ -1912,7 +2042,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                 if (!res.ok) throw new Error("HTTP " + res.status);
                 return true;
             } catch (err) {
-                // Fallback no-cors per webhook da browser/CORS
                 try {
                     await fetch(cleanUrl, {
                         method: "POST",
@@ -1937,7 +2066,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             const centInc = b.centrale_int * gameState.prices.centrale_int + b.centrale_rid * gameState.prices.centrale_rid;
             const latInc = b.laterale_int * gameState.prices.laterale_int + b.laterale_rid * gameState.prices.laterale_rid;
             return {
-                limit: getActiveLimit(),
                 sold: gameState.seatsSold,
                 revenue: gameState.showRevenue,
                 palcoTot, palcoInt: b.palco_int, palcoRid: b.palco_rid, palcoInc,
@@ -1948,15 +2076,13 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
 
         function openCashCloseModal(autoTriggered = false) {
             const s = buildCashCloseSummary();
-            document.getElementById('close-modal-title').innerText = autoTriggered
-                ? `Limite Raggiunto (${s.sold}/${s.limit}) • Chiusura Cassa`
-                : `Chiusura Cassa • ${gameState.piazza}`;
+            document.getElementById('close-modal-title').innerText = `Chiusura Cassa • ${gameState.piazza}`;
 
             document.getElementById('close-modal-body').innerHTML = `
                 <div class="discord-preview-box">
                     <strong style="color:#fff; font-size:0.95rem;">🎟️ Chiusura Cassa — ${gameState.piazza}</strong>
                     <div class="form-row-2" style="margin-top:0.65rem; margin-bottom:0.4rem;">
-                        <div><strong>Biglietti Venduti</strong><br>${s.sold} / ${s.limit} (Limite Casuale)</div>
+                        <div><strong>Biglietti Venduti</strong><br>${s.sold} / ${MAX_CAPACITY} Posti</div>
                         <div><strong>Incasso Spettacolo</strong><br><span style="color:var(--success); font-family:'JetBrains Mono', monospace;">€ ${s.revenue.toFixed(2)}</span></div>
                         <div><strong>Palco</strong><br>${s.palcoTot} pz (${s.palcoInt}I / ${s.palcoRid}R) • € ${s.palcoInc.toFixed(2)}</div>
                         <div><strong>Poltrona Centrale</strong><br>${s.centTot} pz (${s.centInt}I / ${s.centRid}R) • € ${s.centInc.toFixed(2)}</div>
@@ -1976,7 +2102,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                 description: `Recap biglietti venduti per settore e incasso maturato alla data **${formatItDate(gameState.realDate)}**.`,
                 color: 0xd4af37,
                 fields: [
-                    { name: "Biglietti Venduti", value: `\`${s.sold} / ${s.limit}\``, inline: true },
+                    { name: "Biglietti Venduti", value: `\`${s.sold} / ${MAX_CAPACITY}\``, inline: true },
                     { name: "Incasso Totale", value: `**€ ${s.revenue.toFixed(2)}**`, inline: true },
                     { name: "Palco", value: `${s.palcoTot} pz (${s.palcoInt}I / ${s.palcoRid}R)\n€ ${s.palcoInc.toFixed(2)}`, inline: true },
                     { name: "Poltrona Centrale", value: `${s.centTot} pz (${s.centInt}I / ${s.centRid}R)\n€ ${s.centInc.toFixed(2)}`, inline: true },
@@ -2022,29 +2148,68 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         }
 
         async function testDiscordWebhooks() {
+            const hooks = [
+                { url: gameState.office.webhookCassa, title: "✅ Test Webhook — Chiusura Cassa", color: 0xd4af37 },
+                { url: gameState.office.webhookTour, title: "✅ Test Webhook — Recap Tour", color: 0x22c55e },
+                { url: gameState.office.webhookPub1, title: "✅ Test Webhook — Pubblicità #1", color: 0x3b82f6 },
+                { url: gameState.office.webhookPub2, title: "✅ Test Webhook — Pubblicità #2", color: 0x3b82f6 },
+                { url: gameState.office.webhookPub3, title: "✅ Test Webhook — Pubblicità #3", color: 0x3b82f6 }
+            ];
             let sent = 0;
-            if (gameState.office.webhookCassa) {
-                const ok = await postDiscordEmbed(gameState.office.webhookCassa, {
-                    title: "✅ Test Webhook — Chiusura Cassa",
-                    description: "Collegamento attivo per la chiusura cassa giornaliera.",
-                    color: 0xd4af37,
-                    footer: { text: DISCORD_FOOTER },
-                    timestamp: new Date().toISOString()
-                });
-                if (ok) sent++;
-            }
-            if (gameState.office.webhookTour) {
-                const ok = await postDiscordEmbed(gameState.office.webhookTour, {
-                    title: "✅ Test Webhook — Recap Tour",
-                    description: "Collegamento attivo per il recap dei tour.",
-                    color: 0x22c55e,
-                    footer: { text: DISCORD_FOOTER },
-                    timestamp: new Date().toISOString()
-                });
-                if (ok) sent++;
+            for (const h of hooks) {
+                if ((h.url || "").trim()) {
+                    const ok = await postDiscordEmbed(h.url, { title: h.title, description: "Collegamento attivo.", color: h.color, footer: { text: DISCORD_FOOTER }, timestamp: new Date().toISOString() });
+                    if (ok) sent++;
+                }
             }
             if (!sent) showToast("Inserisci almeno un URL Webhook Discord prima di testare.", "error");
             else showToast(`Test completato (${sent} webhook inviati).`, "success");
+        }
+
+        /* PUBBLICITÀ SU 3 WEBHOOK */
+        function handlePromoFileChange(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) { promoFileDataUrl = ""; updatePromoPreview(); return; }
+            const reader = new FileReader();
+            reader.onload = () => { promoFileDataUrl = reader.result || ""; updatePromoPreview(); };
+            reader.readAsDataURL(file);
+        }
+
+        function updatePromoPreview() {
+            const title = (document.getElementById('promo-title-input')?.value || "").trim() || "Circo M. Orfei";
+            const caption = (document.getElementById('promo-caption-input')?.value || "").trim();
+            const url = (document.getElementById('promo-url-input')?.value || "").trim();
+            const imgEl = document.getElementById('promo-preview-img');
+            document.getElementById('promo-preview-title').innerText = title;
+            document.getElementById('promo-preview-caption').innerText = caption;
+            const src = url || promoFileDataUrl;
+            if (src && imgEl) { imgEl.src = src; imgEl.style.display = "block"; }
+            else if (imgEl) { imgEl.style.display = "none"; }
+        }
+
+        async function sendPromoToAllThreeWebhooks() {
+            const title = (document.getElementById('promo-title-input').value || "").trim() || "Circo M. Orfei";
+            const caption = (document.getElementById('promo-caption-input').value || "").trim();
+            const url = (document.getElementById('promo-url-input').value || "").trim();
+            const urls = [gameState.office.webhookPub1, gameState.office.webhookPub2, gameState.office.webhookPub3].map(u => (u || "").trim()).filter(Boolean);
+
+            if (!urls.length) return showToast("Configura almeno uno dei 3 Webhook Pubblicità in Ufficio Direzione.", "error");
+
+            const embed = {
+                title: `📣 ${title}`,
+                description: caption || "Nuovo annuncio promozionale.",
+                color: 0xf59e0b,
+                footer: { text: DISCORD_FOOTER },
+                timestamp: new Date().toISOString()
+            };
+            if (url && /^https?:\/\//i.test(url)) embed.image = { url };
+
+            let okCount = 0;
+            for (const hook of urls) {
+                const ok = await postDiscordEmbed(hook, embed);
+                if (ok) okCount++;
+            }
+            showToast(`Pubblicità inviata a ${okCount}/${urls.length} Webhook configurati.`, okCount > 0 ? "success" : "error");
         }
 
         /* PROROGA & TOUR */
@@ -2575,13 +2740,6 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             document.getElementById('receipt-items').innerHTML = itemsHtml;
             document.getElementById('receipt-total').innerText = "€ " + total.toFixed(2);
 
-            const lim = getActiveLimit();
-            if (gameState.seatsSold >= lim && !limitAlertShownForShow) {
-                limitAlertShownForShow = true;
-                openCashCloseModal(true);
-                if (gameState.office.webhookCassa) sendCashCloseDiscord(false);
-            }
-
             showToast(`Emessi ${totalQty} biglietti (€ ${total.toFixed(2)}).`, "success");
             generateClient();
         }
@@ -2596,6 +2754,10 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             document.getElementById('off-pec').value = gameState.office.pec;
             document.getElementById('off-webhook-cassa').value = gameState.office.webhookCassa || "";
             document.getElementById('off-webhook-tour').value = gameState.office.webhookTour || "";
+            document.getElementById('off-webhook-pub1').value = gameState.office.webhookPub1 || "";
+            document.getElementById('off-webhook-pub2').value = gameState.office.webhookPub2 || "";
+            document.getElementById('off-webhook-pub3').value = gameState.office.webhookPub3 || "";
+            document.getElementById('manual-date-input').value = gameState.realDate;
             document.getElementById('off-siae-seal').value = gameState.siaeSealCode;
             let tIn = 0, tOut = 0;
             gameState.finances.forEach(f => { if (f.type === 'ENTRATA') tIn += f.amount; else tOut += f.amount; });
@@ -2614,6 +2776,9 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             gameState.office.pec = document.getElementById('off-pec').value.trim() || "direzione@pec.castrignanoproduction.it";
             gameState.office.webhookCassa = document.getElementById('off-webhook-cassa').value.trim();
             gameState.office.webhookTour = document.getElementById('off-webhook-tour').value.trim();
+            gameState.office.webhookPub1 = document.getElementById('off-webhook-pub1').value.trim();
+            gameState.office.webhookPub2 = document.getElementById('off-webhook-pub2').value.trim();
+            gameState.office.webhookPub3 = document.getElementById('off-webhook-pub3').value.trim();
             updateHeader();
             if (!silent) { renderOfficeView(); showToast("Dati ufficio e Webhook salvati!", "success"); }
         }
