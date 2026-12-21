@@ -742,6 +742,7 @@
         </div>
 
         <div class="header-stats">
+            <div class="stat-badge">DB: <span class="val" id="head-db-status" style="color:var(--warning);">CONNESSIONE...</span></div>
             <div class="stat-badge">Cassa: <span class="val" id="head-cassa">€ 1359.00</span></div>
             <div class="stat-badge">Piazza: <span class="val" id="head-piazza">Castrignano</span></div>
             <div class="stat-badge">Data: <span class="val" id="head-real-date">--/--/----</span></div>
@@ -1533,6 +1534,7 @@
         let mailFilter = "ALL";
         let selectedMailId = null;
         let promoFileDataUrl = "";
+        let isApplyingRemoteState = false;
 
         function generateNewSealCode() {
             return "SIAE-MO-" + Math.floor(100000 + Math.random() * 900000);
@@ -1771,9 +1773,41 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         function saveToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: gameState, protoCounter, draftDays }));
-                if (typeof window.onFirebaseSyncState === "function") window.onFirebaseSyncState(gameState);
+                if (!isApplyingRemoteState && typeof window.onFirebaseSyncState === "function") {
+                    window.onFirebaseSyncState({ state: gameState, protoCounter, draftDays });
+                }
             } catch (e) {}
         }
+
+        function applyRemotePayload(payload) {
+            if (!payload || !payload.state) return;
+            const def = getDefaultState();
+            isApplyingRemoteState = true;
+            try {
+                gameState = Object.assign(def, payload.state);
+                gameState.office = Object.assign(def.office, payload.state.office || {});
+                gameState.sectorBreakdown = Object.assign(def.sectorBreakdown, payload.state.sectorBreakdown || {});
+                gameState.sectorSold = Object.assign(def.sectorSold, payload.state.sectorSold || {});
+                gameState.prices = Object.assign(def.prices, payload.state.prices || {});
+                gameState.ticketCounts = Object.assign(def.ticketCounts, payload.state.ticketCounts || {});
+                gameState.pecEmails = Array.isArray(payload.state.pecEmails) ? payload.state.pecEmails : def.pecEmails;
+                gameState.finances = Array.isArray(payload.state.finances) ? payload.state.finances : def.finances;
+                gameState.tours = Array.isArray(payload.state.tours) ? payload.state.tours : def.tours;
+                if (payload.protoCounter) protoCounter = payload.protoCounter;
+                if (Array.isArray(payload.draftDays)) draftDays = payload.draftDays;
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: gameState, protoCounter, draftDays }));
+                updateHeader();
+                updatePricesDisplay();
+                if (document.getElementById('view-ufficio').classList.contains('active')) renderOfficeView();
+                if (document.getElementById('view-burocrazia').classList.contains('active')) renderMailboxView();
+                if (document.getElementById('view-piazze').classList.contains('active')) renderPiazzeTable();
+                if (document.getElementById('view-finanze').classList.contains('active')) renderFinancesTable();
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+        window.applyRemotePayload = applyRemotePayload;
 
         function loadFromStorage() {
             try {
@@ -2847,27 +2881,93 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         generateClient();
     </script>
 
-    <!-- Firebase SDK (ES Module) -->
+    <!-- Firebase Realtime Database SDK (ES Module) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyCS8TFxAEyO3JXC0gZSNWYFK2LpfOYqD3A",
-            authDomain: "circo-rp.firebaseapp.com",
-            projectId: "circo-rp",
-            storageBucket: "circo-rp.firebasestorage.app",
-            messagingSenderId: "1072474200146",
-            appId: "1:1072474200146:web:d69cb0c6f19d5cae73e78b",
-            measurementId: "G-8R03TMK2DH"
+            apiKey: "AIzaSyChsIsU6q6H163mqhScFnKoQm-jca6c4Yo",
+            authDomain: "arma-dei-carabinieri.firebaseapp.com",
+            databaseURL: "https://arma-dei-carabinieri-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "arma-dei-carabinieri",
+            storageBucket: "arma-dei-carabinieri.firebasestorage.app",
+            messagingSenderId: "318291768733",
+            appId: "1:318291768733:web:e004e716122e2132d0ab74",
+            measurementId: "G-GC7Y27MP10"
         };
 
         const app = initializeApp(firebaseConfig);
         const analytics = window.location.protocol !== "file:" ? getAnalytics(app) : null;
+        const db = getDatabase(app);
+        const stateRef = ref(db, "circo_m_orfei/stato_principale");
+
+        const statusEl = document.getElementById("head-db-status");
+        let lastRemoteStamp = 0;
+
+        function setDbStatus(label, color) {
+            if (!statusEl) return;
+            statusEl.textContent = label;
+            statusEl.style.color = color;
+        }
+
+        function sanitizeForRtdb(obj) {
+            return JSON.parse(JSON.stringify(obj, (_, v) => (v === undefined ? null : v)));
+        }
 
         window.firebaseApp = app;
         window.firebaseAnalytics = analytics;
-        window.onFirebaseSyncState = function () {};
+        window.firebaseDb = db;
+
+        window.onFirebaseSyncState = async function (payload) {
+            try {
+                const stamp = Date.now();
+                const cleanPayload = sanitizeForRtdb({
+                    updatedAt: stamp,
+                    state: payload.state,
+                    protoCounter: payload.protoCounter,
+                    draftDays: payload.draftDays
+                });
+                await set(stateRef, cleanPayload);
+                lastRemoteStamp = stamp;
+                setDbStatus("RTDB OK", "var(--success)");
+            } catch (err) {
+                console.error("Errore scrittura RTDB:", err);
+                setDbStatus("ERRORE", "var(--danger)");
+            }
+        };
+
+        try {
+            const snap = await get(stateRef);
+            if (snap.exists()) {
+                const data = snap.val();
+                lastRemoteStamp = data.updatedAt || 0;
+                if (typeof window.applyRemotePayload === "function") {
+                    window.applyRemotePayload(data);
+                }
+            }
+            setDbStatus("RTDB OK", "var(--success)");
+
+            onValue(stateRef, (snapshot) => {
+                if (!snapshot.exists()) return;
+                const data = snapshot.val();
+                const stamp = data.updatedAt || 0;
+                if (stamp > lastRemoteStamp) {
+                    lastRemoteStamp = stamp;
+                    if (typeof window.applyRemotePayload === "function") {
+                        window.applyRemotePayload(data);
+                    }
+                    setDbStatus("RTDB OK", "var(--success)");
+                }
+            }, (err) => {
+                console.error("Errore listener RTDB:", err);
+                setDbStatus("ERRORE", "var(--danger)");
+            });
+        } catch (err) {
+            console.error("Errore connessione RTDB:", err);
+            setDbStatus("LOCALE", "var(--warning)");
+        }
     </script>
 </body>
 </html>
