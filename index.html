@@ -650,13 +650,29 @@
         .kpi-mini-card small { display: block; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 0.25rem; }
         .kpi-mini-card strong { font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; }
 
-        .promo-preview-img {
-            width: 100%;
-            max-height: 360px;
-            object-fit: contain;
-            border-radius: 10px;
+        .promo-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .promo-thumb-card {
             background: #05070a;
             border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .promo-preview-img {
+            width: 100%;
+            height: auto;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #05070a;
         }
 
         .modal-overlay {
@@ -695,7 +711,7 @@
 
         .discord-preview-box {
             background: #2b2d31;
-            border-left: 4px solid var(--accent-gold);
+            border-left: 4px solid var(--success);
             border-radius: 6px;
             padding: 0.9rem 1rem;
             font-size: 0.8rem;
@@ -713,7 +729,7 @@
 
         .toast {
             background: var(--bg-card);
-            border-left: 4px solid var(--accent-gold);
+            border-left: 4px solid var(--success);
             border-top: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
             border-bottom: 1px solid var(--border-color);
@@ -855,7 +871,7 @@
                     <div>
                         <div class="tile-icon">07</div>
                         <div class="tile-title">Pubblicità & Broadcast Discord</div>
-                        <div class="tile-desc">Carica cartellone o biglietto, scrivi la didascalia e invia con un solo clic a tutti e 3 i Webhook collegati.</div>
+                        <div class="tile-desc">Carica più cartelloni o biglietti per intero, scrivi la didascalia e invia con un solo clic a tutti e 3 i Webhook.</div>
                     </div>
                     <div class="tile-footer">Apri Pubblicità <span>&rarr;</span></div>
                 </div>
@@ -1225,7 +1241,7 @@
             <div class="section-header">
                 <div class="section-title">
                     <h2>UFFICIO DIREZIONE • ANAGRAFICA, CASSA, DATA & WEBHOOK</h2>
-                    <p>Il nome del Webhook resta quello impostato su Discord • Footer: <strong style="color:var(--accent-gold);">reparto direzionale - Castrignano Production</strong></p>
+                    <p>Il nome del Webhook resta quello impostato su Discord • Linea verde • Footer: <strong style="color:var(--success);">reparto direzionale - Castrignano Production</strong></p>
                 </div>
                 <button class="nav-btn" onclick="showView('home')">Indietro</button>
             </div>
@@ -1432,7 +1448,7 @@
             <div class="section-header">
                 <div class="section-title">
                     <h2>PUBBLICITÀ • CARTELLONI & BIGLIETTI SU 3 WEBHOOK DISCORD</h2>
-                    <p>Un solo tasto invia il messaggio a tutti e 3 i Webhook configurati in Ufficio Direzione</p>
+                    <p>Carica più immagini per intero (invio allegati reali su Discord) • Linea verde su tutti e 3 i Webhook</p>
                 </div>
                 <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
                     <button class="btn-outline" onclick="showView('ufficio')">Configura 3 Webhook</button>
@@ -1445,18 +1461,22 @@
                     <div class="cassa-card-header"><h3>CREA ANNUNCIO PUBBLICITARIO</h3></div>
                     <div class="form-group">
                         <label>Titolo Annuncio</label>
-                        <input type="text" id="promo-title-input" class="form-control" value="Circo M. Orfei — Nuove Repliche!">
+                        <input type="text" id="promo-title-input" class="form-control" value="Circo M. Orfei — Nuove Repliche!" oninput="updatePromoPreview()">
                     </div>
                     <div class="form-group">
-                        <label>Didascalia / Testo Promo</label>
-                        <textarea id="promo-caption-input" class="form-control" rows="4" placeholder="Scrivi qui la didascalia, orari, tagliandi ridotti...">Venite a scoprire lo spettacolo del Circo M. Orfei! Biglietti interi e ridotti disponibili alla cassa.</textarea>
+                        <label>Didascalia / Testo Promo (si adatta alla grandezza del messaggio)</label>
+                        <textarea id="promo-caption-input" class="form-control" rows="5" placeholder="Scrivi qui la didascalia, orari, tagliandi ridotti..." oninput="updatePromoPreview()">Venite a scoprire lo spettacolo del Circo M. Orfei! Biglietti interi e ridotti disponibili alla cassa.</textarea>
                     </div>
                     <div class="form-group">
-                        <label>Carica Cartellone / Biglietto (File Immagine)</label>
-                        <input type="file" id="promo-file-input" class="form-control" accept="image/*" onchange="handlePromoFileChange(event)">
+                        <label>Carica Cartelloni / Biglietti (Anche Più di Uno alla Volta)</label>
+                        <input type="file" id="promo-file-input" class="form-control" accept="image/*" multiple onchange="handlePromoFileChange(event)">
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+                        <span id="promo-files-count" style="font-size:0.76rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">0 immagini salvate</span>
+                        <button type="button" class="btn-danger-outline" onclick="clearPromoFiles()">Svuota Immagini</button>
                     </div>
                     <div class="form-group">
-                        <label>Oppure URL Immagine Pubblica (necessario per mostrare l'immagine nell'embed Discord)</label>
+                        <label>Oppure URL Immagine Pubblica (usato solo se non carichi file)</label>
                         <input type="url" id="promo-url-input" class="form-control" placeholder="https://..." oninput="updatePromoPreview()">
                     </div>
                     <button class="btn-gold" style="width:100%; justify-content:center; padding:0.95rem;" onclick="sendPromoToAllThreeWebhooks()">
@@ -1465,11 +1485,11 @@
                 </div>
 
                 <div class="cassa-card">
-                    <div class="cassa-card-header"><h3>ANTEPRIMA CARTELLONE / EMBED</h3></div>
-                    <img id="promo-preview-img" class="promo-preview-img" alt="Anteprima cartellone" style="display:none;">
-                    <div class="discord-preview-box" style="border-left-color:var(--info);">
+                    <div class="cassa-card-header"><h3>ANTEPRIMA COMPLETA CARTELLONI & EMBED</h3></div>
+                    <div class="discord-preview-box">
                         <strong id="promo-preview-title" style="color:#fff; font-size:0.95rem;">Circo M. Orfei — Nuove Repliche!</strong>
                         <p id="promo-preview-caption" style="margin-top:0.4rem; white-space:pre-wrap;"></p>
+                        <div id="promo-gallery-preview" class="promo-gallery-grid" style="margin-top:0.75rem;"></div>
                         <div class="discord-preview-footer">reparto direzionale - Castrignano Production</div>
                     </div>
                 </div>
@@ -1528,12 +1548,13 @@
     <script>
         const MAX_CAPACITY = 600;
         const DISCORD_FOOTER = "reparto direzionale - Castrignano Production";
+        const DISCORD_GREEN = 0x22c55e;
         const STORAGE_KEY = "CIRCO_M_ORFEI_RP_REALISTIC_V4";
         let protoCounter = 101;
         let draftDays = [];
         let mailFilter = "ALL";
         let selectedMailId = null;
-        let promoFileDataUrl = "";
+        let promoFiles = []; // [{ name, type, dataUrl }]
         let isApplyingRemoteState = false;
 
         function generateNewSealCode() {
@@ -1831,6 +1852,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             draftDays = [];
             protoCounter = 101;
             selectedMailId = null;
+            promoFiles = [];
             initTourPlannerDefaults();
             updateHeader();
             updatePricesDisplay();
@@ -2059,15 +2081,38 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             generateClient();
         }
 
-        /* DISCORD WEBHOOKS (NOME PROPRIO DEL WEBHOOK SU DISCORD) */
-        async function postDiscordEmbed(webhookUrl, embed) {
+        /* DISCORD WEBHOOKS (NOME PROPRIO DEL WEBHOOK + LINEA VERDE + MULTIPART MULTI-IMMAGINE) */
+        function dataUrlToBlob(dataUrl, fallbackType = "image/png") {
+            const parts = dataUrl.split(",");
+            const mime = (parts[0].match(/:(.*?);/) || [])[1] || fallbackType;
+            const bin = atob(parts[1] || "");
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return new Blob([arr], { type: mime });
+        }
+
+        async function postDiscordEmbed(webhookUrl, embed, files = [], contentText = "") {
             const cleanUrl = (webhookUrl || "").trim();
             if (!cleanUrl) {
                 showToast("Webhook Discord non configurato in Ufficio Direzione.", "error");
                 return false;
             }
             const payload = { embeds: [embed] };
+            if (contentText) payload.content = contentText;
+
             try {
+                if (files && files.length > 0) {
+                    const fd = new FormData();
+                    files.forEach((f, idx) => {
+                        const blob = f.blob || dataUrlToBlob(f.dataUrl, f.type);
+                        fd.append(`files[${idx}]`, blob, f.name || `cartellone_${idx + 1}.png`);
+                    });
+                    fd.append("payload_json", JSON.stringify(payload));
+                    const res = await fetch(cleanUrl, { method: "POST", body: fd });
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return true;
+                }
+
                 const res = await fetch(cleanUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -2077,12 +2122,22 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
                 return true;
             } catch (err) {
                 try {
-                    await fetch(cleanUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
+                    if (files && files.length > 0) {
+                        const fd = new FormData();
+                        files.forEach((f, idx) => {
+                            const blob = f.blob || dataUrlToBlob(f.dataUrl, f.type);
+                            fd.append(`files[${idx}]`, blob, f.name || `cartellone_${idx + 1}.png`);
+                        });
+                        fd.append("payload_json", JSON.stringify(payload));
+                        await fetch(cleanUrl, { method: "POST", mode: "no-cors", body: fd });
+                    } else {
+                        await fetch(cleanUrl, {
+                            method: "POST",
+                            mode: "no-cors",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+                    }
                     return true;
                 } catch (e2) {
                     showToast("Errore invio Webhook Discord.", "error");
@@ -2134,7 +2189,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             const embed = {
                 title: `🎟️ Chiusura Cassa — ${gameState.piazza}`,
                 description: `Recap biglietti venduti per settore e incasso maturato alla data **${formatItDate(gameState.realDate)}**.`,
-                color: 0xd4af37,
+                color: DISCORD_GREEN,
                 fields: [
                     { name: "Biglietti Venduti", value: `\`${s.sold} / ${MAX_CAPACITY}\``, inline: true },
                     { name: "Incasso Totale", value: `**€ ${s.revenue.toFixed(2)}**`, inline: true },
@@ -2156,7 +2211,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             const embed = {
                 title: `🎪 Recap Tour — Comune di ${tour.city}`,
                 description: `Pianificazione tappa presso **${tour.location}** con generazione pratiche PEC.`,
-                color: 0x22c55e,
+                color: DISCORD_GREEN,
                 fields: [
                     { name: "Comune / Città", value: tour.city, inline: true },
                     { name: "Area", value: tour.location, inline: true },
@@ -2183,16 +2238,16 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
 
         async function testDiscordWebhooks() {
             const hooks = [
-                { url: gameState.office.webhookCassa, title: "✅ Test Webhook — Chiusura Cassa", color: 0xd4af37 },
-                { url: gameState.office.webhookTour, title: "✅ Test Webhook — Recap Tour", color: 0x22c55e },
-                { url: gameState.office.webhookPub1, title: "✅ Test Webhook — Pubblicità #1", color: 0x3b82f6 },
-                { url: gameState.office.webhookPub2, title: "✅ Test Webhook — Pubblicità #2", color: 0x3b82f6 },
-                { url: gameState.office.webhookPub3, title: "✅ Test Webhook — Pubblicità #3", color: 0x3b82f6 }
+                { url: gameState.office.webhookCassa, title: "✅ Test Webhook — Chiusura Cassa" },
+                { url: gameState.office.webhookTour, title: "✅ Test Webhook — Recap Tour" },
+                { url: gameState.office.webhookPub1, title: "✅ Test Webhook — Pubblicità #1" },
+                { url: gameState.office.webhookPub2, title: "✅ Test Webhook — Pubblicità #2" },
+                { url: gameState.office.webhookPub3, title: "✅ Test Webhook — Pubblicità #3" }
             ];
             let sent = 0;
             for (const h of hooks) {
                 if ((h.url || "").trim()) {
-                    const ok = await postDiscordEmbed(h.url, { title: h.title, description: "Collegamento attivo.", color: h.color, footer: { text: DISCORD_FOOTER }, timestamp: new Date().toISOString() });
+                    const ok = await postDiscordEmbed(h.url, { title: h.title, description: "Collegamento attivo.", color: DISCORD_GREEN, footer: { text: DISCORD_FOOTER }, timestamp: new Date().toISOString() });
                     if (ok) sent++;
                 }
             }
@@ -2200,25 +2255,62 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
             else showToast(`Test completato (${sent} webhook inviati).`, "success");
         }
 
-        /* PUBBLICITÀ SU 3 WEBHOOK */
+        /* PUBBLICITÀ MULTI-IMMAGINE SU 3 WEBHOOK */
         function handlePromoFileChange(ev) {
-            const file = ev.target.files && ev.target.files[0];
-            if (!file) { promoFileDataUrl = ""; updatePromoPreview(); return; }
-            const reader = new FileReader();
-            reader.onload = () => { promoFileDataUrl = reader.result || ""; updatePromoPreview(); };
-            reader.readAsDataURL(file);
+            const files = Array.from(ev.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    promoFiles.push({
+                        name: file.name || `cartellone_${promoFiles.length + 1}.png`,
+                        type: file.type || "image/png",
+                        dataUrl: reader.result || ""
+                    });
+                    updatePromoPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            ev.target.value = "";
+        }
+
+        function removePromoFile(idx) {
+            promoFiles.splice(idx, 1);
+            updatePromoPreview();
+        }
+
+        function clearPromoFiles() {
+            promoFiles = [];
+            updatePromoPreview();
         }
 
         function updatePromoPreview() {
             const title = (document.getElementById('promo-title-input')?.value || "").trim() || "Circo M. Orfei";
             const caption = (document.getElementById('promo-caption-input')?.value || "").trim();
             const url = (document.getElementById('promo-url-input')?.value || "").trim();
-            const imgEl = document.getElementById('promo-preview-img');
+            const galleryEl = document.getElementById('promo-gallery-preview');
+            const countEl = document.getElementById('promo-files-count');
+
             document.getElementById('promo-preview-title').innerText = title;
             document.getElementById('promo-preview-caption').innerText = caption;
-            const src = url || promoFileDataUrl;
-            if (src && imgEl) { imgEl.src = src; imgEl.style.display = "block"; }
-            else if (imgEl) { imgEl.style.display = "none"; }
+            if (countEl) countEl.innerText = `${promoFiles.length} ${promoFiles.length === 1 ? 'immagine salvata' : 'immagini salvate'}`;
+
+            if (!galleryEl) return;
+            if (promoFiles.length > 0) {
+                galleryEl.innerHTML = promoFiles.map((f, i) => `
+                    <div class="promo-thumb-card">
+                        <img class="promo-preview-img" src="${f.dataUrl}" alt="${f.name}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
+                            <span style="font-size:0.68rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${f.name}</span>
+                            <button type="button" class="btn-danger-outline" style="padding:0.2rem 0.45rem; font-size:0.68rem;" onclick="removePromoFile(${i})">X</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (url && /^https?:\/\//i.test(url)) {
+                galleryEl.innerHTML = `<div class="promo-thumb-card"><img class="promo-preview-img" src="${url}" alt="Cartellone URL"></div>`;
+            } else {
+                galleryEl.innerHTML = '';
+            }
         }
 
         async function sendPromoToAllThreeWebhooks() {
@@ -2229,18 +2321,25 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
 
             if (!urls.length) return showToast("Configura almeno uno dei 3 Webhook Pubblicità in Ufficio Direzione.", "error");
 
+            const adaptedDescription = [
+                caption || "Nuovo annuncio promozionale.",
+                promoFiles.length > 0 ? `\n\n📎 Allegati cartelloni/biglietti: **${promoFiles.length}** (visualizzati per intero qui sotto)` : ""
+            ].join("");
+
             const embed = {
                 title: `📣 ${title}`,
-                description: caption || "Nuovo annuncio promozionale.",
-                color: 0xf59e0b,
+                description: adaptedDescription.slice(0, 4000),
+                color: DISCORD_GREEN,
                 footer: { text: DISCORD_FOOTER },
                 timestamp: new Date().toISOString()
             };
-            if (url && /^https?:\/\//i.test(url)) embed.image = { url };
+            if (!promoFiles.length && url && /^https?:\/\//i.test(url)) embed.image = { url };
+
+            const contentText = caption ? `**${title}**\n${caption}`.slice(0, 1950) : `**${title}**`;
 
             let okCount = 0;
             for (const hook of urls) {
-                const ok = await postDiscordEmbed(hook, embed);
+                const ok = await postDiscordEmbed(hook, embed, promoFiles, contentText);
                 if (ok) okCount++;
             }
             showToast(`Pubblicità inviata a ${okCount}/${urls.length} Webhook configurati.`, okCount > 0 ? "success" : "error");
@@ -2879,6 +2978,7 @@ Quota SIAE a consuntivo (10%): € ${fee10.toFixed(2)}`,
         updateHeader();
         updatePricesDisplay();
         generateClient();
+        updatePromoPreview();
     </script>
 
     <!-- Firebase Realtime Database SDK (ES Module) -->
