@@ -215,11 +215,7 @@
             cursor: pointer;
             transition: 0.15s;
         }
-        .show-tab-btn.active {
-            border-color: var(--success);
-            color: #fff;
-            background: rgba(34, 197, 94, 0.22);
-        }
+        .show-tab-btn.active { border-color: var(--success); color: #fff; background: rgba(34, 197, 94, 0.22); }
 
         .proroga-box {
             background: rgba(212, 175, 55, 0.06); border: 1px dashed rgba(212, 175, 55, 0.5);
@@ -307,6 +303,7 @@
         .live-doc-preview { background: #f8fafc; color: #0f172a; border-radius: 10px; padding: 0.95rem 1.05rem; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; line-height: 1.5; border-left: 4px solid var(--accent-gold); }
         .schedule-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 360px; overflow-y: auto; padding-right: 0.25rem; }
         .schedule-day-card { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.6rem; }
+        .schedule-day-card.holiday-card { border-color: rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.08); }
         .schedule-day-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
         .schedule-day-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
         @media (max-width: 720px) { .schedule-day-grid { grid-template-columns: 1fr 1fr; } }
@@ -317,7 +314,7 @@
 
         .status-tag { padding: 0.22rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 700; display: inline-block; }
         .status-tag.ok, .status-tag.in { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid var(--success); }
-        .status-tag.out, .status-tag.err { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+        .status-tag.out, .status-tag.err, .status-tag.holiday { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid var(--danger); }
         .status-tag.warn { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
 
         .form-group { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; }
@@ -385,8 +382,16 @@
         <div id="view-home" class="view-panel active">
             <div class="day-control-banner" id="home-day-banner">
                 <div class="day-info">
-                    <div class="day-item"><label>Calendario Reale & Permanenza</label><span id="current-day-display">Mar 15/12/2026 • Giorno 1/10</span></div>
-                    <div class="day-item"><label>Programma del Giorno</label><span id="home-day-schedule-label">Arrivo & Montaggio</span></div>
+                    <div class="day-item">
+                        <label>Calendario Reale & Permanenza</label>
+                        <span id="current-day-display">Mar 15/12/2026 • Giorno 1/10</span>
+                        <div id="home-proroga-badge" style="font-size:0.72rem; color:var(--success); font-weight:700; margin-top:0.2rem; display:none;"></div>
+                    </div>
+                    <div class="day-item">
+                        <label>Programma del Giorno</label>
+                        <span id="home-day-schedule-label">Arrivo & Montaggio</span>
+                        <div id="home-holiday-badge" style="font-size:0.72rem; color:#fca5a5; font-weight:800; margin-top:0.2rem; display:none;"></div>
+                    </div>
                     <div class="day-item">
                         <label>Capienza Sala (600 Max)</label>
                         <span id="home-capacity-text">0 / 600 Posti</span>
@@ -413,9 +418,9 @@
             </div>
 
             <div class="grid-home">
-                <div class="tile-card" onclick="showView('piazze')"><div><div class="tile-icon">01</div><div class="tile-title">Gestione Tour & Proroghe</div><div class="tile-desc">Calendario reale, arrivo/partenza, orari, Family Day, Riposo, proroghe e invio automatico recap su Discord.</div></div><div class="tile-footer">Organizza Tour <span>&rarr;</span></div></div>
+                <div class="tile-card" onclick="showView('piazze')"><div><div class="tile-icon">01</div><div class="tile-title">Gestione Tour & Proroghe</div><div class="tile-desc">Popolazione città, feste rosse da calendario reale, orari, Family Day, Riposo, proroghe e invio su Discord.</div></div><div class="tile-footer">Organizza Tour <span>&rarr;</span></div></div>
                 <div class="tile-card" onclick="showView('burocrazia')"><div><div class="tile-icon">02</div><div class="tile-title">Casella PEC Comuni & SIAE</div><div class="tile-desc">Posta certificata per ogni Comune: invio richieste, avvisi automatici in caso di sforamento giorni e liquidazione SIAE.</div></div><div class="tile-footer">Apri Casella PEC <span>&rarr;</span></div></div>
-                <div class="tile-card" onclick="showView('cassa')"><div><div class="tile-icon">03</div><div class="tile-title">Sportello Biglietteria POS</div><div class="tile-desc">Scelta spettacolo (quando ci sono 2 turni), vendita automatica immediata per lo spettacolo e chiusura cassa su Discord.</div></div><div class="tile-footer">Apri Cassa <span>&rarr;</span></div></div>
+                <div class="tile-card" onclick="showView('cassa')"><div><div class="tile-icon">03</div><div class="tile-title">Sportello Biglietteria POS</div><div class="tile-desc">Scelta spettacolo (2 turni), vendita automatica basata su popolazione/feste/meteo/orario e chiusura cassa su Discord.</div></div><div class="tile-footer">Apri Cassa <span>&rarr;</span></div></div>
                 <div class="tile-card" onclick="showView('ufficio')"><div><div class="tile-icon">04</div><div class="tile-title">Ufficio Direzione & Webhook</div><div class="tile-desc">Aggiungi/rimuovi denaro, cambia data anche indietro, gestisci i Webhook Discord (Cassa, Tour e 3 Pubblicità).</div></div><div class="tile-footer">Apri Ufficio <span>&rarr;</span></div></div>
                 <div class="tile-card" onclick="showView('negozio')"><div><div class="tile-icon">05</div><div class="tile-title">Tipografia & Rotoli SIAE</div><div class="tile-desc">Ogni acquisto di rotoli genera un nuovo codice sigillo SIAE univoco.</div></div><div class="tile-footer">Apri Tipografia <span>&rarr;</span></div></div>
                 <div class="tile-card" onclick="showView('admin')"><div><div class="tile-icon">06</div><div class="tile-title">Listino Prezzi & Controlli Mirati</div><div class="tile-desc">Modifica tariffe Palco, Poltrona Centrale e Poltrona Laterale e avvia verifiche di Polizia Locale o Ispettore SIAE.</div></div><div class="tile-footer">Modifica Listino <span>&rarr;</span></div></div>
@@ -426,7 +431,7 @@
         <!-- VIEW 2: GESTIONE TOUR -->
         <div id="view-piazze" class="view-panel">
             <div class="section-header">
-                <div class="section-title"><h2>GESTIONE TOUR • CALENDARIO REALE, PROROGHE & COMUNI</h2><p>Ogni tappa genera le PEC e invia il recap su Discord (se configurato in Ufficio)</p></div>
+                <div class="section-title"><h2>GESTIONE TOUR • POPOLAZIONE, FESTE ROSSE & PROROGHE</h2><p>Ogni tappa riconosce automaticamente le feste rosse reali (Natale, Capodanno, Pasqua, ecc.)</p></div>
                 <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
                     <button class="btn-outline" onclick="sendTourWebhookManual()">Invia Recap Tour su Discord</button>
                     <button class="btn-outline" onclick="showView('burocrazia')">Casella PEC &rarr;</button>
@@ -437,9 +442,10 @@
             <div class="two-col-equal">
                 <div class="cassa-card">
                     <div class="cassa-card-header"><h3>1. IMPOSTA PIAZZA & CALENDARIO REALE</h3><span id="tour-confirm-badge" class="status-tag warn">MODIFICABILE</span></div>
-                    <div class="form-row-2">
+                    <div class="form-row-3">
                         <div class="form-group"><label>Città / Comune</label><input type="text" id="tour-city-input" class="form-control" placeholder="Nome città" oninput="updateTourSummary()"></div>
                         <div class="form-group"><label>Area / Piazzale Richiesto</label><input type="text" id="tour-location-input" class="form-control" placeholder="Es. Piazzale Fiera" oninput="updateTourSummary()"></div>
+                        <div class="form-group"><label>Popolazione Città (abitanti)</label><input type="number" id="tour-population-input" class="form-control" min="500" step="500" value="15000" oninput="updateTourSummary()"></div>
                     </div>
                     <div class="form-row-3">
                         <div class="form-group"><label>Arrivo Circo</label><input type="date" id="tour-arrival-date" class="form-control" onchange="rebuildDayScheduleFromDates()"></div>
@@ -454,7 +460,7 @@
                     <div class="proroga-box">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                             <strong style="font-size:0.82rem; color:var(--accent-gold); text-transform:uppercase;">PROROGA PERMANENZA SULLA PIAZZA</strong>
-                            <span style="font-size:0.74rem; color:var(--text-muted);">Estende i giorni del tour e invia la PEC di proroga</span>
+                            <span style="font-size:0.74rem; color:var(--text-muted);">Aggiorna subito anche la Dashboard principale</span>
                         </div>
                         <div class="form-row-2" style="margin-bottom:0;">
                             <div class="form-group" style="margin:0;"><label>Giorni di Proroga da Aggiungere</label><input type="number" id="proroga-days-input" class="form-control" min="1" max="30" value="3" oninput="updateProrogaPreview()"></div>
@@ -464,7 +470,7 @@
                         <div><button class="btn-gold" onclick="applyTourProroga()">Invia Richiesta Proroga al Comune</button></div>
                     </div>
 
-                    <div class="cassa-card-header" style="padding-top:0.35rem;"><h3>2. PROGRAMMA GIORNALIERO: ORARI, FAMILY DAY & RIPOSO</h3></div>
+                    <div class="cassa-card-header" style="padding-top:0.35rem;"><h3>2. PROGRAMMA GIORNALIERO: ORARI, FESTE ROSSE & RIPOSO</h3></div>
                     <div class="schedule-list" id="tour-day-schedule-list"></div>
 
                     <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.4rem;">
@@ -483,7 +489,7 @@
                     <div class="live-doc-preview" id="tour-report-preview"></div>
                     <div class="cassa-card-header" style="margin-top:0.5rem;"><h3>TAPPE DEL TOUR</h3></div>
                     <table class="custom-table">
-                        <thead><tr><th>Comune / Città</th><th>Periodo Reale</th><th>Stato</th><th>Azioni</th></tr></thead>
+                        <thead><tr><th>Comune / Città</th><th>Periodo & Popolazione</th><th>Stato</th><th>Azioni</th></tr></thead>
                         <tbody id="piazze-table-body"></tbody>
                     </table>
                 </div>
@@ -534,7 +540,6 @@
                 </div>
             </div>
 
-            <!-- SELETTORE SPETTACOLO (VISIBILE SEMPRE CON AVVISO QUANDO CI SONO 2 SPETTACOLI) -->
             <div class="show-selector-bar" id="cassa-show-selector-bar" style="margin-bottom: 1.1rem;">
                 <div>
                     <strong style="font-size:0.82rem; color:var(--success); text-transform:uppercase;">SPETTACOLO IN CASSA</strong>
@@ -647,7 +652,7 @@
         <!-- VIEW 5: UFFICIO DIREZIONE -->
         <div id="view-ufficio" class="view-panel">
             <div class="section-header">
-                <div class="section-title"><h2>UFFICIO DIREZIONE • ANAGRAFICA, CASSA, DATA & WEBHOOK</h2><p>Il nome del Webhook resta quello impostato su Discord • Linea verde • Footer: <strong style="color:var(--success);">reparto direzionale - Castrignano Production</strong></p></div>
+                <div class="section-title"><h2>UFFICIO DIREZIONE • ANAGRAFICA, CASSA, DATA & WEBHOOK</h2><p>Linea verde • Footer: <strong style="color:var(--success);">reparto direzionale - Castrignano Production</strong></p></div>
                 <button class="nav-btn" onclick="showView('home')">Indietro</button>
             </div>
             <div class="two-col-equal">
@@ -665,7 +670,6 @@
                         <div class="form-group"><label>Sede Legale / Residenza</label><input type="text" id="off-address" class="form-control" oninput="saveOfficeData(true)"></div>
                         <div class="form-group"><label>Indirizzo PEC Direzione</label><input type="text" id="off-pec" class="form-control" oninput="saveOfficeData(true)"></div>
                     </div>
-
                     <div class="cassa-card-header" style="margin-top:0.4rem;"><h3>WEBHOOK DISCORD (CHIUSURA, TOUR & 3 PUBBLICITÀ)</h3></div>
                     <div class="form-group"><label>Webhook Discord — Chiusura Cassa & Recap Settori</label><input type="url" id="off-webhook-cassa" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)"></div>
                     <div class="form-group"><label>Webhook Discord — Recap Tour / Nuova Piazza</label><input type="url" id="off-webhook-tour" class="form-control" placeholder="https://discord.com/api/webhooks/..." oninput="saveOfficeData(true)"></div>
@@ -680,7 +684,6 @@
                         <button class="btn-outline" onclick="testDiscordWebhooks()">Testa Webhook Discord</button>
                     </div>
                 </div>
-
                 <div class="cassa-card">
                     <div class="cassa-card-header"><h3>CONTROLLO INCASSI, PAGAMENTI & STATO</h3></div>
                     <div class="kpi-mini-grid">
@@ -767,7 +770,7 @@
                 <div class="cassa-card">
                     <div class="cassa-card-header"><h3>CREA ANNUNCIO PUBBLICITARIO</h3></div>
                     <div class="form-group"><label>Titolo Annuncio</label><input type="text" id="promo-title-input" class="form-control" value="Circo M. Orfei — Nuove Repliche!" oninput="updatePromoPreview()"></div>
-                    <div class="form-group"><label>Didascalia / Testo Promo (si adatta alla grandezza del messaggio)</label><textarea id="promo-caption-input" class="form-control" rows="5" placeholder="Scrivi qui la didascalia, orari, tagliandi ridotti..." oninput="updatePromoPreview()">Venite a scoprire lo spettacolo del Circo M. Orfei! Biglietti interi e ridotti disponibili alla cassa.</textarea></div>
+                    <div class="form-group"><label>Didascalia / Testo Promo (si adatta alla grandezza del messaggio)</label><textarea id="promo-caption-input" class="form-control" rows="5" oninput="updatePromoPreview()">Venite a scoprire lo spettacolo del Circo M. Orfei! Biglietti interi e ridotti disponibili alla cassa.</textarea></div>
                     <div class="form-group"><label>Carica Cartelloni / Biglietti (Anche Più di Uno alla Volta)</label><input type="file" id="promo-file-input" class="form-control" accept="image/*" multiple onchange="handlePromoFileChange(event)"></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
                         <span id="promo-files-count" style="font-size:0.76rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">0 immagini salvate</span>
@@ -841,7 +844,7 @@
         const MAX_CAPACITY = 600;
         const DISCORD_FOOTER = "reparto direzionale - Castrignano Production";
         const DISCORD_GREEN = 0x22c55e;
-        const STORAGE_KEY = "CIRCO_M_ORFEI_RP_REALISTIC_V5";
+        const STORAGE_KEY = "CIRCO_M_ORFEI_RP_REALISTIC_V6";
         let protoCounter = 101;
         let draftDays = [];
         let mailFilter = "ALL";
@@ -851,9 +854,7 @@
 
         function createEmptyShowBucket(label) {
             return {
-                label,
-                seatsSold: 0,
-                revenue: 0,
+                label, seatsSold: 0, revenue: 0,
                 sectorSold: { palco: 0, centrale: 0, laterale: 0 },
                 sectorBreakdown: { palco_int: 0, palco_rid: 0, centrale_int: 0, centrale_rid: 0, laterale_int: 0, laterale_rid: 0 }
             };
@@ -870,10 +871,7 @@
         }
 
         function toIsoDate(d) {
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function formatItDate(isoStr) {
@@ -885,9 +883,48 @@
         function isWeekendIso(isoStr) { const day = parseIsoDate(isoStr).getDay(); return day === 0 || day === 6; }
         function addDaysIso(isoStr, offset) { const d = parseIsoDate(isoStr); d.setDate(d.getDate() + offset); return toIsoDate(d); }
 
+        /* FESTE ROSSE DA CALENDARIO REALE (ITALIA + PASQUA/PASQUETTA) */
+        function getEasterDate(year) {
+            const f = Math.floor;
+            const G = year % 19;
+            const C = f(year / 100);
+            const H = (C - f(C / 4) - f((8 * C + 13) / 25) + 19 * G + 15) % 30;
+            const I = H - f(H / 28) * (1 - f(29 / (H + 1)) * f((21 - G) / 11));
+            const J = (year + f(year / 4) + I + 2 - C + f(C / 4)) % 7;
+            const L = I - J;
+            const month = 3 + f((L + 40) / 44);
+            const day = L + 28 - 31 * f(month / 4);
+            return new Date(year, month - 1, day);
+        }
+
+        function getItalianHolidayName(isoStr) {
+            const d = parseIsoDate(isoStr);
+            const y = d.getFullYear();
+            const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const fixed = {
+                "01-01": "Capodanno",
+                "01-06": "Epifania",
+                "04-25": "Festa della Liberazione",
+                "05-01": "Festa dei Lavoratori",
+                "06-02": "Festa della Repubblica",
+                "08-15": "Ferragosto",
+                "11-01": "Tutti i Santi",
+                "12-08": "Immacolata Concezione",
+                "12-25": "Natale",
+                "12-26": "Santo Stefano"
+            };
+            if (fixed[md]) return fixed[md];
+
+            const easter = getEasterDate(y);
+            const easterIso = toIsoDate(easter);
+            const easterMon = new Date(easter); easterMon.setDate(easterMon.getDate() + 1);
+            if (isoStr === easterIso) return "Pasqua";
+            if (isoStr === toIsoDate(easterMon)) return "Pasquetta (Lunedì dell'Angelo)";
+            return null;
+        }
+
         function buildComuneMailFromTour(tour, office) {
-            const cityClean = tour.city.trim();
-            const slug = slugCity(cityClean);
+            const cityClean = tour.city.trim(), slug = slugCity(cityClean);
             const soilCost = Number((tour.days * (tour.dailySoilFee || 85)).toFixed(2));
             const showsTotal = (tour.schedule || []).reduce((acc, d) => acc + (d.mode === 'RIPOSO' ? 0 : (d.showsCount || 0)), 0);
             return {
@@ -903,17 +940,14 @@
         }
 
         function buildSiaePostShowMail(tour, office, sealCode, grossIncasso, refDateIso = "2026-12-15") {
-            const cityClean = tour.city.trim();
-            const slug = slugCity(cityClean);
-            const fee10 = Number((grossIncasso * 0.10).toFixed(2));
+            const cityClean = tour.city.trim(), slug = slugCity(cityClean), fee10 = Number((grossIncasso * 0.10).toFixed(2));
             return {
                 id: "MAIL-SIAE-CONSUNTIVO-" + slug.toUpperCase(),
                 kind: "SIAE_CONSUNTIVO", city: cityClean, comuneName: "Mandataria SIAE di " + cityClean,
                 toEmail: `mandataria.${slug}@pec.siae.it`,
                 subject: `Borderò & Rendiconto SIAE a Consuntivo - ${cityClean} (${sealCode})`,
                 location: tour.location, days: tour.days, soilCost: fee10, grossIncasso,
-                status: fee10 > 0 ? "INVIATA" : "BOZZA",
-                protocol: fee10 > 0 ? nextProtocol("BORD-SIAE") : "",
+                status: fee10 > 0 ? "INVIATA" : "BOZZA", protocol: fee10 > 0 ? nextProtocol("BORD-SIAE") : "",
                 sentDate: formatItDate(refDateIso),
                 bodyText: `Sigillo: ${sealCode} — Incassi: € ${grossIncasso.toFixed(2)} — Quota SIAE (10%): € ${fee10.toFixed(2)}.`,
                 replyText: fee10 > 0 ? `Quota SIAE (10%): € ${fee10.toFixed(2)}.` : `Permesso SIAE aperto.`
@@ -921,8 +955,7 @@
         }
 
         function createOverstayComuneMail(city, location, plannedDeparture, currentDate, extraDays, extraFee, office) {
-            const slug = slugCity(city);
-            const proto = nextProtocol("DIFF-SUOLO");
+            const slug = slugCity(city), proto = nextProtocol("DIFF-SUOLO");
             return {
                 id: "MAIL-OVERSTAY-" + slug.toUpperCase() + "-" + currentDate,
                 kind: "COMUNE_SFORAMENTO", city, comuneName: "Comune di " + city,
@@ -936,7 +969,7 @@
 
         function getDefaultState() {
             const initialTour = {
-                city: "Castrignano", location: "Area Spettacoli",
+                city: "Castrignano", location: "Area Spettacoli", population: 15000,
                 arrivalDate: "2026-12-15", startDate: "2026-12-18", endDate: "2026-12-22", departureDate: "2026-12-24",
                 dailySoilFee: 85, days: 10, status: "SULLA PIAZZA", confirmed: true,
                 schedule: [{ date: "2026-12-15", mode: "ARRIVO_ALLESTIMENTO", showsCount: 0, times: "Arrivo & Montaggio" }]
@@ -946,8 +979,7 @@
                 address: "Via Roma 12, Castrignano", pec: "direzione@pec.castrignanoproduction.it",
                 webhookCassa: "", webhookTour: "", webhookPub1: "", webhookPub2: "", webhookPub3: ""
             };
-            const initialSeal = "SIAE-MO-741920";
-            const initialDate = "2026-12-15";
+            const initialSeal = "SIAE-MO-741920", initialDate = "2026-12-15";
 
             return {
                 cassa: 1359.00,
@@ -955,6 +987,7 @@
                 realDate: initialDate,
                 piazzaDaysAllowed: 10,
                 piazzaDayElapsed: 1,
+                prorogaDaysActive: 0,
                 plannedDepartureDate: "2026-12-24",
                 overstayDaysSent: 0,
                 weather: "Soleggiato",
@@ -964,10 +997,8 @@
                 showRevenue: 0,
                 sectorSold: { palco: 0, centrale: 0, laterale: 0 },
                 sectorBreakdown: { palco_int: 0, palco_rid: 0, centrale_int: 0, centrale_rid: 0, laterale_int: 0, laterale_rid: 0 },
-                stockInteri: 100,
-                stockRidotti: 100,
-                siaeSealCode: initialSeal,
-                sealHistory: [`${initialSeal} (Rotolo Iniziale)`],
+                stockInteri: 100, stockRidotti: 100,
+                siaeSealCode: initialSeal, sealHistory: [`${initialSeal} (Rotolo Iniziale)`],
                 activeDaySchedule: initialTour.schedule,
                 office: defaultOffice,
                 prices: { palco_int: 20.00, palco_rid: 12.00, centrale_int: 12.00, centrale_rid: 7.00, laterale_int: 10.00, laterale_rid: 7.00 },
@@ -975,10 +1006,7 @@
                 ticketCounts: { palco_int: 0, palco_rid: 0, centrale_int: 0, centrale_rid: 0, laterale_int: 0, laterale_rid: 0 },
                 currentClient: { dialog: "", cash: 0, expectedTotal: 0, hasPromoVoucher: false, voucherLabel: "", suggestedKey: "centrale_int", suggestedQty: 1 },
                 bureaucracy: { undeclaredGross: 0 },
-                pecEmails: [
-                    buildComuneMailFromTour(initialTour, defaultOffice),
-                    buildSiaePostShowMail(initialTour, defaultOffice, initialSeal, 0, initialDate)
-                ],
+                pecEmails: [buildComuneMailFromTour(initialTour, defaultOffice), buildSiaePostShowMail(initialTour, defaultOffice, initialSeal, 0, initialDate)],
                 finances: [{ date: "Apertura", type: "ENTRATA", desc: "Fondo Cassa Iniziale", amount: 1359.00 }],
                 tours: [initialTour]
             };
@@ -994,25 +1022,44 @@
             gameState.activeShowIndex = idx;
             const cur = gameState.showsToday[idx];
             if (cur.seatsSold === 0 && gameState.seatsSold > 0) {
-                cur.seatsSold = gameState.seatsSold;
-                cur.revenue = gameState.showRevenue;
-                cur.sectorSold = Object.assign({}, gameState.sectorSold);
-                cur.sectorBreakdown = Object.assign({}, gameState.sectorBreakdown);
+                cur.seatsSold = gameState.seatsSold; cur.revenue = gameState.showRevenue;
+                cur.sectorSold = Object.assign({}, gameState.sectorSold); cur.sectorBreakdown = Object.assign({}, gameState.sectorBreakdown);
             }
             syncLegacyShowFieldsFromActive();
         }
 
         function syncLegacyShowFieldsFromActive() {
             const cur = gameState.showsToday[gameState.activeShowIndex] || createEmptyShowBucket("1° Spettacolo");
-            gameState.seatsSold = cur.seatsSold;
-            gameState.showRevenue = cur.revenue;
-            gameState.sectorSold = Object.assign({}, cur.sectorSold);
-            gameState.sectorBreakdown = Object.assign({}, cur.sectorBreakdown);
+            gameState.seatsSold = cur.seatsSold; gameState.showRevenue = cur.revenue;
+            gameState.sectorSold = Object.assign({}, cur.sectorSold); gameState.sectorBreakdown = Object.assign({}, cur.sectorBreakdown);
         }
 
         function getTodaySchedule() {
             const found = (gameState.activeDaySchedule || []).find(d => d.date === gameState.realDate);
             return found || { date: gameState.realDate, mode: "SPETTACOLI", showsCount: 1, times: "21:00" };
+        }
+
+        function getActiveShowTimeLabel() {
+            const sched = getTodaySchedule();
+            const rawTimes = (sched.times || "21:00").trim();
+            const parts = rawTimes.split("/").map(p => p.trim()).filter(Boolean);
+            if (hasTwoShowsToday() && parts.length >= 2) {
+                return parts[gameState.activeShowIndex] || rawTimes;
+            }
+            return rawTimes;
+        }
+
+        function getActiveCityPopulation() {
+            const activeTour = gameState.tours.find(t => t.city.toLowerCase() === gameState.piazza.toLowerCase());
+            return Math.max(500, Number(activeTour?.population) || 15000);
+        }
+
+        function getPopulationMultiplier(pop) {
+            if (pop >= 200000) return 1.65;
+            if (pop >= 80000) return 1.40;
+            if (pop >= 30000) return 1.18;
+            if (pop >= 10000) return 1.00;
+            return 0.78;
         }
 
         function hasTwoShowsToday() {
@@ -1023,58 +1070,45 @@
         function selectShowIndex(idx) {
             gameState.activeShowIndex = idx === 1 ? 1 : 0;
             syncLegacyShowFieldsFromActive();
-            renderShowSelectorUI();
-            updateHeader();
-            calcOrderTotal();
-            saveToStorage();
+            renderShowSelectorUI(); updateHeader(); calcOrderTotal(); saveToStorage();
         }
 
         function toggleTwoShowsToday() {
             const sched = getTodaySchedule();
-            const isTwo = hasTwoShowsToday();
-            const nextCount = isTwo ? 1 : 2;
-            const nextTimes = isTwo ? "21:00" : "17:30 / 21:00";
-            sched.showsCount = nextCount;
-            sched.times = nextTimes;
+            const nextCount = hasTwoShowsToday() ? 1 : 2;
+            sched.showsCount = nextCount; sched.times = nextCount === 2 ? "17:30 / 21:00" : "21:00";
             if (sched.mode === "RIPOSO") sched.mode = "SPETTACOLI";
-
             const idxInActive = (gameState.activeDaySchedule || []).findIndex(d => d.date === gameState.realDate);
             if (idxInActive >= 0) gameState.activeDaySchedule[idxInActive] = sched;
             else { gameState.activeDaySchedule = gameState.activeDaySchedule || []; gameState.activeDaySchedule.push(sched); }
-
             if (nextCount === 1 && gameState.activeShowIndex === 1) gameState.activeShowIndex = 0;
-            syncLegacyShowFieldsFromActive();
-            renderShowSelectorUI();
-            updateHeader();
+            syncLegacyShowFieldsFromActive(); renderShowSelectorUI(); updateHeader();
             showToast(nextCount === 2 ? "Attivati 2 spettacoli oggi (1° e 2°)." : "Impostato 1 spettacolo oggi.", "info");
         }
 
         function renderShowSelectorUI() {
-            const two = hasTwoShowsToday();
-            const tab0 = document.getElementById('show-tab-0');
-            const tab1 = document.getElementById('show-tab-1');
-            const note = document.getElementById('cassa-show-program-note');
-            const btnToggle = document.getElementById('btn-toggle-two-shows');
+            const two = hasTwoShowsToday(), tab0 = document.getElementById('show-tab-0'), tab1 = document.getElementById('show-tab-1');
+            const note = document.getElementById('cassa-show-program-note'), btnToggle = document.getElementById('btn-toggle-two-shows');
             if (!tab0 || !tab1 || !note || !btnToggle) return;
-
-            const s0 = gameState.showsToday[0];
-            const s1 = gameState.showsToday[1];
+            const s0 = gameState.showsToday[0], s1 = gameState.showsToday[1];
             tab0.innerText = `1° Spettacolo (${s0.seatsSold}/${MAX_CAPACITY})`;
             tab1.style.display = two ? 'inline-flex' : 'none';
             tab1.innerText = `2° Spettacolo (${s1.seatsSold}/${MAX_CAPACITY})`;
-
             tab0.classList.toggle('active', gameState.activeShowIndex === 0);
             tab1.classList.toggle('active', gameState.activeShowIndex === 1);
-
             const sched = getTodaySchedule();
             note.innerText = two
-                ? `2 spettacoli in programma oggi (${sched.times}) — stai vendendo sul ${gameState.activeShowIndex === 0 ? '1° Spettacolo' : '2° Spettacolo'}`
-                : `1 spettacolo in programma oggi (${sched.times})`;
+                ? `2 spettacoli oggi (${sched.times}) — attivo: ${gameState.activeShowIndex + 1}° (${getActiveShowTimeLabel()})`
+                : `1 spettacolo oggi (${getActiveShowTimeLabel()})`;
             btnToggle.innerText = two ? "Torna a 1 Spettacolo" : "Attiva 2 Spettacoli Oggi";
         }
 
         function computeAffluenzaMultiplier() {
-            let mult = 1.0;
+            const pop = getActiveCityPopulation();
+            let mult = getPopulationMultiplier(pop);
+            const holiday = getItalianHolidayName(gameState.realDate);
+
+            if (holiday) mult += 0.40;
             if (isWeekendIso(gameState.realDate)) mult += 0.25;
             if (gameState.weather === "Soleggiato") mult += 0.15;
             else if (gameState.weather === "Pioggia") mult -= 0.30;
@@ -1082,83 +1116,66 @@
 
             const todaySched = getTodaySchedule();
             if (todaySched) {
-                if (todaySched.mode === "RIPOSO") mult = 0.0;
-                else if (todaySched.mode === "FAMILY_DAY") mult += 0.20;
+                if (todaySched.mode === "RIPOSO") return 0.0;
+                if (todaySched.mode === "FAMILY_DAY") mult += 0.22;
                 else if (todaySched.showsCount >= 2) mult += 0.10;
             }
-            return Math.max(0, Number(mult.toFixed(2)));
+
+            const timeLabel = getActiveShowTimeLabel();
+            if (timeLabel.includes("17") || timeLabel.includes("16") || timeLabel.includes("18")) mult += 0.08;
+
+            return Math.max(0.1, Number(mult.toFixed(2)));
         }
 
-        /* VENDITA AUTOMATICA PER LO SPETTACOLO SELEZIONATO */
         function sellTicketsAutomaticallyForShow() {
             ensureShowsStructure();
             const showIdx = gameState.activeShowIndex;
             const bucket = gameState.showsToday[showIdx];
             const remainingSeats = Math.max(0, MAX_CAPACITY - bucket.seatsSold);
             if (remainingSeats <= 0) return showToast(`Il ${showIdx + 1}° spettacolo è già al completo (600/600)!`, "error");
-
             const totalStock = gameState.stockInteri + gameState.stockRidotti;
             if (totalStock <= 0) return showToast("Scorte biglietti esaurite! Acquista nuovi rotoli in Tipografia.", "error");
 
             const sched = getTodaySchedule();
             const mult = Math.max(0.35, computeAffluenzaMultiplier() || 1.0);
             const baseWave = sched.mode === "FAMILY_DAY" ? 95 : 70;
-            const variance = Math.floor(Math.random() * 45);
-            let targetQty = Math.min(remainingSeats, totalStock, Math.round((baseWave + variance) * mult));
-            targetQty = Math.max(1, targetQty);
+            const variance = Math.floor(Math.random() * 55);
+            let targetQty = Math.min(remainingSeats, totalStock, Math.max(1, Math.round((baseWave + variance) * mult)));
 
             const ridShare = sched.mode === "FAMILY_DAY" ? 0.55 : 0.30;
             let qtyRid = Math.min(gameState.stockRidotti, Math.round(targetQty * ridShare));
             let qtyInt = Math.min(gameState.stockInteri, targetQty - qtyRid);
             if (qtyInt + qtyRid < targetQty) {
-                const extraInt = Math.min(gameState.stockInteri - qtyInt, targetQty - (qtyInt + qtyRid));
-                qtyInt += extraInt;
-                const extraRid = Math.min(gameState.stockRidotti - qtyRid, targetQty - (qtyInt + qtyRid));
-                qtyRid += extraRid;
+                qtyInt += Math.min(gameState.stockInteri - qtyInt, targetQty - (qtyInt + qtyRid));
+                qtyRid += Math.min(gameState.stockRidotti - qtyRid, targetQty - (qtyInt + qtyRid));
             }
-
             const totalSold = qtyInt + qtyRid;
             if (totalSold <= 0) return showToast("Impossibile vendere biglietti in automatico.", "error");
 
             const splitToSectors = (qty, isRid) => {
                 const suffix = isRid ? "_rid" : "_int";
-                const palco = Math.round(qty * 0.20);
-                const cent = Math.round(qty * 0.45);
-                const lat = Math.max(0, qty - palco - cent);
-                bucket.sectorSold.palco += palco;
-                bucket.sectorSold.centrale += cent;
-                bucket.sectorSold.laterale += lat;
-                bucket.sectorBreakdown["palco" + suffix] += palco;
-                bucket.sectorBreakdown["centrale" + suffix] += cent;
-                bucket.sectorBreakdown["laterale" + suffix] += lat;
+                const palco = Math.round(qty * 0.20), cent = Math.round(qty * 0.45), lat = Math.max(0, qty - palco - cent);
+                bucket.sectorSold.palco += palco; bucket.sectorSold.centrale += cent; bucket.sectorSold.laterale += lat;
+                bucket.sectorBreakdown["palco" + suffix] += palco; bucket.sectorBreakdown["centrale" + suffix] += cent; bucket.sectorBreakdown["laterale" + suffix] += lat;
                 return palco * gameState.prices["palco" + suffix] + cent * gameState.prices["centrale" + suffix] + lat * gameState.prices["laterale" + suffix];
             };
 
             const revenue = Number((splitToSectors(qtyInt, false) + splitToSectors(qtyRid, true)).toFixed(2));
-
-            gameState.stockInteri -= qtyInt;
-            gameState.stockRidotti -= qtyRid;
-            bucket.seatsSold += totalSold;
-            bucket.revenue = Number((bucket.revenue + revenue).toFixed(2));
+            gameState.stockInteri -= qtyInt; gameState.stockRidotti -= qtyRid;
+            bucket.seatsSold += totalSold; bucket.revenue = Number((bucket.revenue + revenue).toFixed(2));
             gameState.cassa = Number((gameState.cassa + revenue).toFixed(2));
             gameState.bureaucracy.undeclaredGross = Number((gameState.bureaucracy.undeclaredGross + revenue).toFixed(2));
 
             syncLegacyShowFieldsFromActive();
-            addTransaction("ENTRATA", `Vendita automatica ${totalSold} biglietti (${showIdx + 1}° Spettacolo • ${gameState.piazza})`, revenue);
-            syncSiaePostShowMailWithIncassi();
-            renderShowSelectorUI();
-            updateHeader();
-            calcOrderTotal();
+            addTransaction("ENTRATA", `Vendita automatica ${totalSold} biglietti (${showIdx + 1}° Spett. ${getActiveShowTimeLabel()} • ${gameState.piazza})`, revenue);
+            syncSiaePostShowMailWithIncassi(); renderShowSelectorUI(); updateHeader(); calcOrderTotal();
 
             const now = new Date();
             document.getElementById('receipt-siae-code').innerText = "SIGILLO SIAE ROTOLO: " + gameState.siaeSealCode;
             document.getElementById('receipt-date').innerText = "DATA: " + now.toLocaleDateString('it-IT') + " " + now.toLocaleTimeString('it-IT');
-            document.getElementById('receipt-items').innerHTML = `
-                <div class="siae-item-row"><span>AUTO ${showIdx + 1}° SPETT. (${qtyInt}I / ${qtyRid}R)</span><span>€ ${revenue.toFixed(2)}</span></div>
-            `;
+            document.getElementById('receipt-items').innerHTML = `<div class="siae-item-row"><span>AUTO ${showIdx + 1}° SPETT. (${qtyInt}I / ${qtyRid}R)</span><span>€ ${revenue.toFixed(2)}</span></div>`;
             document.getElementById('receipt-total').innerText = "€ " + revenue.toFixed(2);
-
-            showToast(`Venduti automaticamente ${totalSold} biglietti per il ${showIdx + 1}° spettacolo (€ ${revenue.toFixed(2)})!`, "success");
+            showToast(`Venduti ${totalSold} biglietti (${showIdx + 1}° spett. ore ${getActiveShowTimeLabel()})!`, "success");
         }
 
         function saveToStorage() {
@@ -1188,25 +1205,19 @@
                 ensureShowsStructure();
                 if (payload.protoCounter) protoCounter = payload.protoCounter;
                 if (Array.isArray(payload.draftDays)) draftDays = payload.draftDays;
-
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: gameState, protoCounter, draftDays }));
-                renderShowSelectorUI();
-                updateHeader();
-                updatePricesDisplay();
+                renderShowSelectorUI(); updateHeader(); updatePricesDisplay();
                 if (document.getElementById('view-ufficio').classList.contains('active')) renderOfficeView();
                 if (document.getElementById('view-burocrazia').classList.contains('active')) renderMailboxView();
                 if (document.getElementById('view-piazze').classList.contains('active')) renderPiazzeTable();
                 if (document.getElementById('view-finanze').classList.contains('active')) renderFinancesTable();
-            } finally {
-                isApplyingRemoteState = false;
-            }
+            } finally { isApplyingRemoteState = false; }
         }
         window.applyRemotePayload = applyRemotePayload;
 
         function loadFromStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
+                const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
                 const parsed = JSON.parse(raw);
                 if (parsed && parsed.state) {
                     const def = getDefaultState();
@@ -1221,19 +1232,15 @@
         }
 
         function resetSaveData() {
-            localStorage.removeItem(STORAGE_KEY);
-            gameState = getDefaultState();
+            localStorage.removeItem(STORAGE_KEY); gameState = getDefaultState();
             draftDays = []; protoCounter = 101; selectedMailId = null; promoFiles = [];
             initTourPlannerDefaults(); renderShowSelectorUI(); updateHeader(); updatePricesDisplay(); generateClient();
             showToast("Dati reimpostati al valore iniziale.", "info");
         }
 
         function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = msg;
-            container.appendChild(toast);
+            const container = document.getElementById('toast-container'), toast = document.createElement('div');
+            toast.className = `toast ${type}`; toast.innerHTML = msg; container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(8px)'; toast.style.transition = '0.2s'; setTimeout(() => toast.remove(), 200); }, 3800);
         }
 
@@ -1241,15 +1248,9 @@
 
         function showView(viewId) {
             document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
-            const target = document.getElementById('view-' + viewId);
-            if (!target) return;
+            const target = document.getElementById('view-' + viewId); if (!target) return;
             target.classList.add('active');
-            if (viewId === 'cassa') {
-                ensureShowsStructure();
-                renderShowSelectorUI();
-                updatePricesDisplay(); updateCapacityUI(); updateStockDisplay(); updateSectorSoldDisplay();
-                applyVoucherPermissions(); calcOrderTotal();
-            }
+            if (viewId === 'cassa') { ensureShowsStructure(); renderShowSelectorUI(); updatePricesDisplay(); updateCapacityUI(); updateStockDisplay(); updateSectorSoldDisplay(); applyVoucherPermissions(); calcOrderTotal(); }
             if (viewId === 'piazze') renderPiazzeView();
             if (viewId === 'burocrazia') { syncSiaePostShowMailWithIncassi(); renderMailboxView(); }
             if (viewId === 'ufficio') renderOfficeView();
@@ -1262,18 +1263,13 @@
         function addTransaction(type, desc, amount) {
             const now = new Date();
             const dateStr = now.toLocaleDateString('it-IT') + " " + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-            gameState.finances.unshift({ date: dateStr, type, desc, amount });
-            saveToStorage();
+            gameState.finances.unshift({ date: dateStr, type, desc, amount }); saveToStorage();
         }
 
         function renderFinancesTable() {
-            let html = '';
-            gameState.finances.forEach(f => {
-                const tagClass = f.type === 'ENTRATA' ? 'status-tag in' : 'status-tag out';
-                const sign = f.type === 'ENTRATA' ? '+ € ' : '- € ';
-                html += `<tr><td>${f.date}</td><td><span class="${tagClass}">${f.type}</span></td><td>${f.desc}</td><td style="font-weight:700; font-family:'JetBrains Mono', monospace;">${sign}${f.amount.toFixed(2)}</td></tr>`;
-            });
-            document.getElementById('finance-table-body').innerHTML = html;
+            document.getElementById('finance-table-body').innerHTML = gameState.finances.map(f =>
+                `<tr><td>${f.date}</td><td><span class="${f.type === 'ENTRATA' ? 'status-tag in' : 'status-tag out'}">${f.type}</span></td><td>${f.desc}</td><td style="font-weight:700; font-family:'JetBrains Mono', monospace;">${f.type === 'ENTRATA' ? '+ € ' : '- € '}${f.amount.toFixed(2)}</td></tr>`
+            ).join('');
         }
 
         function updateSectorSoldDisplay() {
@@ -1287,21 +1283,16 @@
             const color = pct >= 95 ? 'var(--danger)' : (pct >= 75 ? 'var(--warning)' : 'var(--success)');
             document.getElementById('head-seats').innerText = `${gameState.seatsSold} / ${MAX_CAPACITY}`;
             document.getElementById('home-capacity-text').innerText = `${gameState.seatsSold} / ${MAX_CAPACITY} Posti`;
-            const homeBar = document.getElementById('home-capacity-bar');
-            homeBar.style.width = pct + '%'; homeBar.style.background = color;
-            const cassaSeats = document.getElementById('cassa-seats-display');
-            const cassaBar = document.getElementById('cassa-capacity-bar');
-            if (cassaSeats && cassaBar) {
-                cassaSeats.innerText = `${gameState.seatsSold} / ${MAX_CAPACITY} Posti`;
-                cassaBar.style.width = pct + '%'; cassaBar.style.background = color;
-            }
+            document.getElementById('home-capacity-bar').style.width = pct + '%';
+            document.getElementById('home-capacity-bar').style.background = color;
+            const cassaSeats = document.getElementById('cassa-seats-display'), cassaBar = document.getElementById('cassa-capacity-bar');
+            if (cassaSeats && cassaBar) { cassaSeats.innerText = `${gameState.seatsSold} / ${MAX_CAPACITY} Posti`; cassaBar.style.width = pct + '%'; cassaBar.style.background = color; }
         }
 
         function resetShowSeats() {
             ensureShowsStructure();
             gameState.showsToday[gameState.activeShowIndex] = createEmptyShowBucket(`${gameState.activeShowIndex + 1}° Spettacolo`);
-            syncLegacyShowFieldsFromActive();
-            renderShowSelectorUI(); updateCapacityUI(); updateSectorSoldDisplay(); calcOrderTotal(); saveToStorage();
+            syncLegacyShowFieldsFromActive(); renderShowSelectorUI(); updateCapacityUI(); updateSectorSoldDisplay(); calcOrderTotal(); saveToStorage();
             showToast(`Nuovo ${gameState.activeShowIndex + 1}° spettacolo avviato (600 posti).`, "success");
         }
 
@@ -1309,9 +1300,10 @@
 
         function updateHeader() {
             ensureShowsStructure();
-            const affMult = computeAffluenzaMultiplier();
-            const affPct = Math.round(affMult * 100) + "%";
+            const affPct = Math.round(computeAffluenzaMultiplier() * 100) + "%";
             const todaySched = getTodaySchedule();
+            const holiday = getItalianHolidayName(gameState.realDate);
+            const pop = getActiveCityPopulation();
             const pendingCount = (gameState.pecEmails || []).filter(m => m.status !== "PAGATA" && m.soilCost > 0).length;
             const overstay = isOverstayingPiazza();
 
@@ -1325,85 +1317,78 @@
             document.getElementById('current-day-display').innerText = `${formatItDate(gameState.realDate)} • Giorno ${gameState.piazzaDayElapsed}/${gameState.piazzaDaysAllowed}` + (overstay ? " (FUORI TERMINE!)" : "");
             document.getElementById('siae-undeclared-display').innerText = '€ ' + gameState.bureaucracy.undeclaredGross.toFixed(2);
 
-            const schedLabel = todaySched.mode === "RIPOSO"
+            const prorogaBadge = document.getElementById('home-proroga-badge');
+            if (prorogaBadge) {
+                if ((gameState.prorogaDaysActive || 0) > 0) {
+                    prorogaBadge.style.display = 'block';
+                    prorogaBadge.innerText = `Proroga attiva: +${gameState.prorogaDaysActive} gg (fino al ${formatItDate(gameState.plannedDepartureDate)})`;
+                } else prorogaBadge.style.display = 'none';
+            }
+
+            const holidayBadge = document.getElementById('home-holiday-badge');
+            if (holidayBadge) {
+                if (holiday) {
+                    holidayBadge.style.display = 'block';
+                    holidayBadge.innerText = `FESTA ROSSA: ${holiday} (+40% affluenza)`;
+                } else holidayBadge.style.display = 'none';
+            }
+
+            document.getElementById('home-day-schedule-label').innerText = todaySched.mode === "RIPOSO"
                 ? "GIORNO DI RIPOSO"
-                : (todaySched.mode === "FAMILY_DAY"
-                    ? `FAMILY DAY (${todaySched.showsCount} spett. • ${todaySched.times})`
-                    : `${todaySched.showsCount} Spettacol${todaySched.showsCount === 1 ? 'o' : 'i'} (${todaySched.times})`);
-            document.getElementById('home-day-schedule-label').innerText = schedLabel;
+                : (todaySched.mode === "FAMILY_DAY" ? `FAMILY DAY (${todaySched.showsCount} spett. • ${todaySched.times})` : `${todaySched.showsCount} Spettacol${todaySched.showsCount === 1 ? 'o' : 'i'} (${todaySched.times})`);
 
-            const cCity = document.getElementById('cassa-city-label'); if (cCity) cCity.innerText = gameState.piazza;
-            const cAff = document.getElementById('cassa-affluenza-detail'); if (cAff) cAff.innerText = `${affPct} (${isWeekendIso(gameState.realDate) ? 'Weekend' : 'Feriale'} • ${gameState.weather})`;
-            const cMode = document.getElementById('cassa-day-mode-badge'); if (cMode) cMode.innerText = todaySched.mode;
-            const cassaSeal = document.getElementById('cassa-siae-seal-display'); if (cassaSeal) cassaSeal.innerText = gameState.siaeSealCode;
-            const shopSeal = document.getElementById('shop-active-seal'); if (shopSeal) shopSeal.innerText = "Ultimo Sigillo: " + gameState.siaeSealCode;
-            const receiptCompany = document.getElementById('receipt-company-line'); if (receiptCompany) receiptCompany.innerText = `${gameState.office.company.toUpperCase()} • P.IVA ${gameState.office.piva}`;
+            document.getElementById('cassa-city-label').innerText = `${gameState.piazza} (${pop.toLocaleString('it-IT')} ab.)`;
+            document.getElementById('cassa-affluenza-detail').innerText = `${affPct} (${holiday ? holiday : (isWeekendIso(gameState.realDate) ? 'Weekend' : 'Feriale')} • ${gameState.weather})`;
+            document.getElementById('cassa-day-mode-badge').innerText = todaySched.mode;
+            document.getElementById('cassa-siae-seal-display').innerText = gameState.siaeSealCode;
+            document.getElementById('shop-active-seal').innerText = "Ultimo Sigillo: " + gameState.siaeSealCode;
+            document.getElementById('receipt-company-line').innerText = `${gameState.office.company.toUpperCase()} • P.IVA ${gameState.office.piva}`;
 
-            renderShowSelectorUI();
-            updateCapacityUI();
-            updateStockDisplay();
-            updateSectorSoldDisplay();
-            saveToStorage();
+            renderShowSelectorUI(); updateCapacityUI(); updateStockDisplay(); updateSectorSoldDisplay(); saveToStorage();
         }
 
-        function updateStockDisplay() {
-            const stEl = document.getElementById('stock-summary-display');
-            if (stEl) stEl.innerText = `${gameState.stockInteri} / ${gameState.stockRidotti} pz`;
-        }
+        function updateStockDisplay() { const stEl = document.getElementById('stock-summary-display'); if (stEl) stEl.innerText = `${gameState.stockInteri} / ${gameState.stockRidotti} pz`; }
 
         function applyDateChange(newIso) {
             const activeTour = gameState.tours.find(t => t.city.toLowerCase() === gameState.piazza.toLowerCase());
             const arrIso = activeTour ? activeTour.arrivalDate : gameState.realDate;
             gameState.realDate = newIso;
             gameState.piazzaDayElapsed = Math.max(1, Math.round((parseIsoDate(newIso) - parseIsoDate(arrIso)) / 86400000) + 1);
-            gameState.activeShowIndex = 0;
-            gameState.showsToday = [createEmptyShowBucket("1° Spettacolo"), createEmptyShowBucket("2° Spettacolo")];
+            gameState.activeShowIndex = 0; gameState.showsToday = [createEmptyShowBucket("1° Spettacolo"), createEmptyShowBucket("2° Spettacolo")];
             syncLegacyShowFieldsFromActive();
 
             if (isOverstayingPiazza()) {
                 const diffDays = Math.max(1, Math.round((parseIsoDate(gameState.realDate) - parseIsoDate(gameState.plannedDepartureDate)) / 86400000));
                 if (diffDays > gameState.overstayDaysSent) {
-                    const added = diffDays - gameState.overstayDaysSent;
-                    gameState.overstayDaysSent = diffDays;
-                    const dailyFee = activeTour ? (activeTour.dailySoilFee || 85) : 85;
-                    const loc = activeTour ? activeTour.location : "Area Spettacoli";
-                    const extraFee = Number((added * dailyFee * 1.25).toFixed(2));
-                    const alertMail = createOverstayComuneMail(gameState.piazza, loc, gameState.plannedDepartureDate, gameState.realDate, added, extraFee, gameState.office);
-                    gameState.pecEmails.unshift(alertMail);
-                    selectedMailId = alertMail.id;
+                    const added = diffDays - gameState.overstayDaysSent; gameState.overstayDaysSent = diffDays;
+                    const extraFee = Number((added * (activeTour ? (activeTour.dailySoilFee || 85) : 85) * 1.25).toFixed(2));
+                    const alertMail = createOverstayComuneMail(gameState.piazza, activeTour ? activeTour.location : "Area Spettacoli", gameState.plannedDepartureDate, gameState.realDate, added, extraFee, gameState.office);
+                    gameState.pecEmails.unshift(alertMail); selectedMailId = alertMail.id;
                     showToast(`ATTENZIONE: PEC dal Comune di ${gameState.piazza} (+€ ${extraFee.toFixed(2)}).`, "error");
                 }
             } else gameState.overstayDaysSent = 0;
-
-            syncSiaePostShowMailWithIncassi();
-            updateHeader();
-            generateClient();
+            syncSiaePostShowMailWithIncassi(); updateHeader(); generateClient();
         }
 
         function nextDay() { applyDateChange(addDaysIso(gameState.realDate, 1)); showToast(`Data aggiornata al ${formatItDate(gameState.realDate)}.`, "info"); }
         function applyManualDate() { const val = document.getElementById('manual-date-input').value; if (!val) return showToast("Seleziona una data valida.", "error"); applyDateChange(val); showToast(`Data impostata su ${formatItDate(val)}.`, "success"); }
 
         function applyManualMoneyAdjustment() {
-            const type = document.getElementById('money-op-type').value;
-            const amount = parseFloat(document.getElementById('money-op-amount').value);
+            const type = document.getElementById('money-op-type').value, amount = parseFloat(document.getElementById('money-op-amount').value);
             const desc = (document.getElementById('money-op-desc').value || "").trim() || (type === "ENTRATA" ? "Versamento manuale Ufficio" : "Prelievo manuale Ufficio");
             if (!amount || amount <= 0) return showToast("Inserisci un importo maggiore di 0.", "error");
             if (type === "USCITA" && gameState.cassa < amount) return showToast("Fondi insufficienti in cassa!", "error");
-            gameState.cassa += (type === "ENTRATA" ? amount : -amount);
-            addTransaction(type, desc, amount);
+            gameState.cassa += (type === "ENTRATA" ? amount : -amount); addTransaction(type, desc, amount);
             document.getElementById('money-op-amount').value = ""; document.getElementById('money-op-desc').value = "";
-            updateHeader(); renderOfficeView();
-            showToast(`${type === "ENTRATA" ? "Aggiunti" : "Rimossi"} € ${amount.toFixed(2)}.`, "success");
+            updateHeader(); renderOfficeView(); showToast(`${type === "ENTRATA" ? "Aggiunti" : "Rimossi"} € ${amount.toFixed(2)}.`, "success");
         }
 
         function updateWeather() { gameState.weather = document.getElementById('weather-select').value; updateHeader(); generateClient(); }
 
         /* DISCORD */
         function dataUrlToBlob(dataUrl, fallbackType = "image/png") {
-            const parts = dataUrl.split(",");
-            const mime = (parts[0].match(/:(.*?);/) || [])[1] || fallbackType;
-            const bin = atob(parts[1] || "");
-            const arr = new Uint8Array(bin.length);
+            const parts = dataUrl.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || fallbackType;
+            const bin = atob(parts[1] || ""), arr = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
             return new Blob([arr], { type: mime });
         }
@@ -1411,20 +1396,16 @@
         async function postDiscordEmbed(webhookUrl, embed, files = [], contentText = "") {
             const cleanUrl = (webhookUrl || "").trim();
             if (!cleanUrl) { showToast("Webhook Discord non configurato in Ufficio Direzione.", "error"); return false; }
-            const payload = { embeds: [embed] };
-            if (contentText) payload.content = contentText;
+            const payload = { embeds: [embed] }; if (contentText) payload.content = contentText;
             try {
                 if (files && files.length > 0) {
                     const fd = new FormData();
                     files.forEach((f, idx) => fd.append(`files[${idx}]`, f.blob || dataUrlToBlob(f.dataUrl, f.type), f.name || `cartellone_${idx + 1}.png`));
                     fd.append("payload_json", JSON.stringify(payload));
-                    const res = await fetch(cleanUrl, { method: "POST", body: fd });
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    return true;
+                    const res = await fetch(cleanUrl, { method: "POST", body: fd }); if (!res.ok) throw new Error("HTTP " + res.status); return true;
                 }
                 const res = await fetch(cleanUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                return true;
+                if (!res.ok) throw new Error("HTTP " + res.status); return true;
             } catch (err) {
                 try {
                     if (files && files.length > 0) {
@@ -1432,9 +1413,7 @@
                         files.forEach((f, idx) => fd.append(`files[${idx}]`, f.blob || dataUrlToBlob(f.dataUrl, f.type), f.name || `cartellone_${idx + 1}.png`));
                         fd.append("payload_json", JSON.stringify(payload));
                         await fetch(cleanUrl, { method: "POST", mode: "no-cors", body: fd });
-                    } else {
-                        await fetch(cleanUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-                    }
+                    } else await fetch(cleanUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
                     return true;
                 } catch (e2) { showToast("Errore invio Webhook Discord.", "error"); return false; }
             }
@@ -1442,23 +1421,21 @@
 
         function buildCashCloseSummary() {
             const b = gameState.sectorBreakdown;
-            const palcoTot = b.palco_int + b.palco_rid;
-            const centTot = b.centrale_int + b.centrale_rid;
-            const latTot = b.laterale_int + b.laterale_rid;
+            const palcoTot = b.palco_int + b.palco_rid, centTot = b.centrale_int + b.centrale_rid, latTot = b.laterale_int + b.laterale_rid;
             const palcoInc = b.palco_int * gameState.prices.palco_int + b.palco_rid * gameState.prices.palco_rid;
             const centInc = b.centrale_int * gameState.prices.centrale_int + b.centrale_rid * gameState.prices.centrale_rid;
             const latInc = b.laterale_int * gameState.prices.laterale_int + b.laterale_rid * gameState.prices.laterale_rid;
-            return { sold: gameState.seatsSold, revenue: gameState.showRevenue, palcoTot, palcoInt: b.palco_int, palcoRid: b.palco_rid, palcoInc, centTot, centInt: b.centrale_int, centRid: b.centrale_rid, centInc, latTot, latInt: b.laterale_int, latRid: b.laterale_rid, latInc };
+            return { sold: gameState.seatsSold, revenue: gameState.showRevenue, palcoTot, palcoInc, centTot, centInc, latTot, latInc, showTime: getActiveShowTimeLabel() };
         }
 
         function openCashCloseModal() {
-            const s = buildCashCloseSummary();
-            const showLabel = `${gameState.activeShowIndex + 1}° Spettacolo`;
+            const s = buildCashCloseSummary(), showLabel = `${gameState.activeShowIndex + 1}° Spettacolo • ore ${s.showTime}`;
             document.getElementById('close-modal-title').innerText = `Chiusura Cassa • ${gameState.piazza} (${showLabel})`;
             document.getElementById('close-modal-body').innerHTML = `
                 <div class="discord-preview-box">
                     <strong style="color:#fff; font-size:0.95rem;">🎟️ Chiusura Cassa — ${gameState.piazza} (${showLabel})</strong>
                     <div class="form-row-2" style="margin-top:0.65rem; margin-bottom:0.4rem;">
+                        <div><strong>Orario Spettacolo</strong><br>${s.showTime}</div>
                         <div><strong>Biglietti Venduti</strong><br>${s.sold} / ${MAX_CAPACITY} Posti</div>
                         <div><strong>Incasso Spettacolo</strong><br><span style="color:var(--success); font-family:'JetBrains Mono', monospace;">€ ${s.revenue.toFixed(2)}</span></div>
                         <div><strong>Palco</strong><br>${s.palcoTot} pz • € ${s.palcoInc.toFixed(2)}</div>
@@ -1473,13 +1450,13 @@
         }
 
         async function sendCashCloseDiscord(notifyToast = true) {
-            const s = buildCashCloseSummary();
-            const showLabel = `${gameState.activeShowIndex + 1}° Spettacolo`;
+            const s = buildCashCloseSummary(), showLabel = `${gameState.activeShowIndex + 1}° Spettacolo`;
             const embed = {
                 title: `🎟️ Chiusura Cassa — ${gameState.piazza} (${showLabel})`,
-                description: `Recap biglietti venduti per settore alla data **${formatItDate(gameState.realDate)}**.`,
+                description: `Recap biglietti venduti per settore alla data **${formatItDate(gameState.realDate)}** — Orario spettacolo: **${s.showTime}**.`,
                 color: DISCORD_GREEN,
                 fields: [
+                    { name: "Orario Spettacolo", value: `\`${s.showTime}\``, inline: true },
                     { name: "Biglietti Venduti", value: `\`${s.sold} / ${MAX_CAPACITY}\``, inline: true },
                     { name: "Incasso Totale", value: `**€ ${s.revenue.toFixed(2)}**`, inline: true },
                     { name: "Palco", value: `${s.palcoTot} pz • € ${s.palcoInc.toFixed(2)}`, inline: true },
@@ -1502,8 +1479,8 @@
                 color: DISCORD_GREEN,
                 fields: [
                     { name: "Comune / Città", value: tour.city, inline: true },
+                    { name: "Popolazione", value: `${Number(tour.population || 15000).toLocaleString('it-IT')} ab.`, inline: true },
                     { name: "Area", value: tour.location, inline: true },
-                    { name: "Durata", value: `${tour.days} giorni`, inline: true },
                     { name: "Arrivo → Partenza", value: `${formatItDate(tour.arrivalDate)} → ${formatItDate(tour.departureDate)}`, inline: true },
                     { name: "Spettacoli", value: `${showsTotal} repliche`, inline: true },
                     { name: "Canone Suolo Stimato", value: `€ ${soilTotal.toFixed(2)}`, inline: true }
@@ -1517,10 +1494,11 @@
         function sendTourWebhookManual() {
             const city = document.getElementById('tour-city-input').value.trim() || gameState.piazza;
             const loc = document.getElementById('tour-location-input').value.trim() || "Area Spettacoli";
+            const pop = Math.max(500, parseInt(document.getElementById('tour-population-input').value, 10) || 15000);
             const arr = document.getElementById('tour-arrival-date').value || gameState.realDate;
             const dep = document.getElementById('tour-departure-date').value || gameState.plannedDepartureDate;
             const fee = parseFloat(document.getElementById('tour-daily-soil-fee').value) || 85;
-            sendTourDiscordEmbed({ city, location: loc, arrivalDate: arr, departureDate: dep, days: draftDays.length || gameState.piazzaDaysAllowed, dailySoilFee: fee, schedule: draftDays }, true);
+            sendTourDiscordEmbed({ city, location: loc, population: pop, arrivalDate: arr, departureDate: dep, days: draftDays.length || gameState.piazzaDaysAllowed, dailySoilFee: fee, schedule: draftDays }, true);
         }
 
         async function testDiscordWebhooks() {
@@ -1538,8 +1516,7 @@
 
         /* PUBBLICITÀ */
         function handlePromoFileChange(ev) {
-            const files = Array.from(ev.target.files || []);
-            files.forEach(file => {
+            Array.from(ev.target.files || []).forEach(file => {
                 const reader = new FileReader();
                 reader.onload = () => { promoFiles.push({ name: file.name || `cartellone_${promoFiles.length + 1}.png`, type: file.type || "image/png", dataUrl: reader.result || "" }); updatePromoPreview(); };
                 reader.readAsDataURL(file);
@@ -1553,15 +1530,12 @@
             const title = (document.getElementById('promo-title-input')?.value || "").trim() || "Circo M. Orfei";
             const caption = (document.getElementById('promo-caption-input')?.value || "").trim();
             const url = (document.getElementById('promo-url-input')?.value || "").trim();
-            const galleryEl = document.getElementById('promo-gallery-preview');
-            const countEl = document.getElementById('promo-files-count');
-            document.getElementById('promo-preview-title').innerText = title;
-            document.getElementById('promo-preview-caption').innerText = caption;
+            const galleryEl = document.getElementById('promo-gallery-preview'), countEl = document.getElementById('promo-files-count');
+            document.getElementById('promo-preview-title').innerText = title; document.getElementById('promo-preview-caption').innerText = caption;
             if (countEl) countEl.innerText = `${promoFiles.length} ${promoFiles.length === 1 ? 'immagine salvata' : 'immagini salvate'}`;
             if (!galleryEl) return;
-            if (promoFiles.length > 0) {
-                galleryEl.innerHTML = promoFiles.map((f, i) => `<div class="promo-thumb-card"><img class="promo-preview-img" src="${f.dataUrl}" alt="${f.name}"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;"><span style="font-size:0.68rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${f.name}</span><button type="button" class="btn-danger-outline" style="padding:0.2rem 0.45rem; font-size:0.68rem;" onclick="removePromoFile(${i})">X</button></div></div>`).join('');
-            } else if (url && /^https?:\/\//i.test(url)) galleryEl.innerHTML = `<div class="promo-thumb-card"><img class="promo-preview-img" src="${url}" alt="Cartellone URL"></div>`;
+            if (promoFiles.length > 0) galleryEl.innerHTML = promoFiles.map((f, i) => `<div class="promo-thumb-card"><img class="promo-preview-img" src="${f.dataUrl}" alt="${f.name}"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;"><span style="font-size:0.68rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${f.name}</span><button type="button" class="btn-danger-outline" style="padding:0.2rem 0.45rem; font-size:0.68rem;" onclick="removePromoFile(${i})">X</button></div></div>`).join('');
+            else if (url && /^https?:\/\//i.test(url)) galleryEl.innerHTML = `<div class="promo-thumb-card"><img class="promo-preview-img" src="${url}" alt="Cartellone URL"></div>`;
             else galleryEl.innerHTML = '';
         }
 
@@ -1574,12 +1548,11 @@
             const embed = { title: `📣 ${title}`, description: (caption || "Nuovo annuncio promozionale.") + (promoFiles.length ? `\n\n📎 Allegati: **${promoFiles.length}**` : ""), color: DISCORD_GREEN, footer: { text: DISCORD_FOOTER }, timestamp: new Date().toISOString() };
             if (!promoFiles.length && url && /^https?:\/\//i.test(url)) embed.image = { url };
             const contentText = caption ? `**${title}**\n${caption}`.slice(0, 1950) : `**${title}**`;
-            let okCount = 0;
-            for (const hook of urls) if (await postDiscordEmbed(hook, embed, promoFiles, contentText)) okCount++;
+            let okCount = 0; for (const hook of urls) if (await postDiscordEmbed(hook, embed, promoFiles, contentText)) okCount++;
             showToast(`Pubblicità inviata a ${okCount}/${urls.length} Webhook configurati.`, okCount > 0 ? "success" : "error");
         }
 
-        /* TOUR & PEC */
+        /* TOUR, PROROGA & FESTE ROSSE */
         function requestQuickProroga(daysCount = 2) { const pInput = document.getElementById('proroga-days-input'); if (pInput) pInput.value = daysCount; showView('piazze'); updateProrogaPreview(); }
         function updateProrogaPreview() { const pDays = Math.max(1, parseInt(document.getElementById('proroga-days-input')?.value, 10) || 1); const dailyFee = Math.max(20, parseFloat(document.getElementById('tour-daily-soil-fee')?.value) || 85); const prevEl = document.getElementById('proroga-cost-preview'); if (prevEl) prevEl.innerText = `Proroga di +${pDays} giorni → Costo suolo aggiuntivo stimato: € ${(pDays * dailyFee).toFixed(2)}`; }
 
@@ -1594,22 +1567,31 @@
             const newDep = addDaysIso(curDep, pDays);
             document.getElementById('tour-departure-date').value = newDep;
             const curEnd = document.getElementById('tour-end-date').value; if (curEnd) document.getElementById('tour-end-date').value = addDaysIso(curEnd, pDays);
-            for (let i = 1; i <= pDays; i++) { const iso = addDaysIso(curDep, i); draftDays.push({ date: iso, mode: "SPETTACOLI", showsCount: isWeekendIso(iso) ? 2 : 1, times: isWeekendIso(iso) ? "17:30 / 21:00 (Proroga)" : "21:00 (Proroga)" }); }
-            if (city.toLowerCase() === gameState.piazza.toLowerCase()) { gameState.plannedDepartureDate = newDep; gameState.piazzaDaysAllowed += pDays; if (!isOverstayingPiazza()) gameState.overstayDaysSent = 0; gameState.activeDaySchedule = JSON.parse(JSON.stringify(draftDays)); }
+            for (let i = 1; i <= pDays; i++) {
+                const iso = addDaysIso(curDep, i);
+                draftDays.push({ date: iso, mode: "SPETTACOLI", showsCount: (isWeekendIso(iso) || getItalianHolidayName(iso)) ? 2 : 1, times: (isWeekendIso(iso) || getItalianHolidayName(iso)) ? "17:30 / 21:00 (Proroga)" : "21:00 (Proroga)" });
+            }
+            if (city.toLowerCase() === gameState.piazza.toLowerCase()) {
+                gameState.plannedDepartureDate = newDep;
+                gameState.piazzaDaysAllowed += pDays;
+                gameState.prorogaDaysActive = (gameState.prorogaDaysActive || 0) + pDays;
+                if (!isOverstayingPiazza()) gameState.overstayDaysSent = 0;
+                gameState.activeDaySchedule = JSON.parse(JSON.stringify(draftDays));
+            }
             const tourObj = gameState.tours.find(t => t.city.toLowerCase() === city.toLowerCase());
             if (tourObj) { tourObj.departureDate = newDep; tourObj.days += pDays; tourObj.schedule = JSON.parse(JSON.stringify(draftDays)); }
             const slug = slugCity(city);
             const prorogaMail = { id: "MAIL-PROROGA-" + slug.toUpperCase() + "-" + newDep, kind: "COMUNE_PROROGA", city, comuneName: "Comune di " + city, toEmail: `suap@pec.comune.${slug}.it`, subject: `Istanza di PROROGA Occupazione Suolo (+${pDays} gg) - Comune di ${city}`, location, days: pDays, soilCost: extraCost, status: "BOZZA", protocol: "", sentDate: "", bodyText: `Proroga +${pDays} gg fino al ${formatItDate(newDep)}. Motivo: ${reason}.`, replyText: "" };
             gameState.pecEmails.unshift(prorogaMail); selectedMailId = prorogaMail.id;
             renderDraftScheduleList(); updateTourSummary(); updateProrogaPreview(); renderPiazzeTable(); updateHeader();
-            showToast(`Proroga di +${pDays} giorni aggiunta!`, "success");
+            showToast(`Proroga di +${pDays} giorni applicata e aggiornata anche in Dashboard!`, "success");
         }
 
         function initTourPlannerDefaults() {
             const arrEl = document.getElementById('tour-arrival-date'), stEl = document.getElementById('tour-start-date'), enEl = document.getElementById('tour-end-date'), depEl = document.getElementById('tour-departure-date');
-            const cityEl = document.getElementById('tour-city-input'), locEl = document.getElementById('tour-location-input');
-            if (!cityEl.value) cityEl.value = "Lecce"; if (!locEl.value) locEl.value = "Piazzale Fiera";
-            if (!arrEl.value) arrEl.value = "2026-12-26"; if (!stEl.value) stEl.value = "2026-12-29"; if (!enEl.value) enEl.value = "2027-01-03"; if (!depEl.value) depEl.value = "2027-01-06";
+            const cityEl = document.getElementById('tour-city-input'), locEl = document.getElementById('tour-location-input'), popEl = document.getElementById('tour-population-input');
+            if (!cityEl.value) cityEl.value = "Lecce"; if (!locEl.value) locEl.value = "Piazzale Fiera"; if (!popEl.value) popEl.value = 95000;
+            if (!arrEl.value) arrEl.value = "2026-12-23"; if (!stEl.value) stEl.value = "2026-12-24"; if (!enEl.value) enEl.value = "2027-01-03"; if (!depEl.value) depEl.value = "2027-01-06";
             if (!draftDays.length) rebuildDayScheduleFromDates(); else { renderDraftScheduleList(); updateTourSummary(); updateProrogaPreview(); }
         }
 
@@ -1621,10 +1603,11 @@
             const list = [];
             for (let i = 0; i < totalDays; i++) {
                 const iso = addDaysIso(arrIso, i);
+                const holiday = getItalianHolidayName(iso);
                 let mode = "SPETTACOLI", showsCount = 1, times = "21:00";
                 if (iso < stIso) { mode = "ARRIVO_ALLESTIMENTO"; showsCount = 0; times = "Arrivo & Montaggio"; }
                 else if (iso > enIso) { mode = "SMONTAGGIO_PARTENZA"; showsCount = 0; times = "Smontaggio & Partenza"; }
-                else if (isWeekendIso(iso)) { showsCount = 2; times = "17:30 / 21:00"; }
+                else if (holiday || isWeekendIso(iso)) { showsCount = 2; times = "17:30 / 21:00"; }
                 list.push({ date: iso, mode, showsCount, times });
             }
             draftDays = list; renderDraftScheduleList(); updateTourSummary(); updateProrogaPreview();
@@ -1632,16 +1615,21 @@
 
         function renderDraftScheduleList() {
             const container = document.getElementById('tour-day-schedule-list'); if (!container) return;
-            container.innerHTML = draftDays.map((item, idx) => `
-                <div class="schedule-day-card">
-                    <div class="schedule-day-top"><strong>${formatItDate(item.date)}</strong>${isWeekendIso(item.date) ? '<span class="status-tag warn">WEEKEND</span>' : '<span class="status-tag" style="background:rgba(255,255,255,0.06); color:#94a3b8;">FERIALE</span>'}</div>
+            container.innerHTML = draftDays.map((item, idx) => {
+                const holiday = getItalianHolidayName(item.date);
+                const badge = holiday
+                    ? `<span class="status-tag holiday">FESTA ROSSA • ${holiday}</span>`
+                    : (isWeekendIso(item.date) ? '<span class="status-tag warn">WEEKEND</span>' : '<span class="status-tag" style="background:rgba(255,255,255,0.06); color:#94a3b8;">FERIALE</span>');
+                return `
+                <div class="schedule-day-card ${holiday ? 'holiday-card' : ''}">
+                    <div class="schedule-day-top"><strong>${formatItDate(item.date)}</strong>${badge}</div>
                     <div class="schedule-day-grid">
                         <div class="form-group" style="margin:0;"><label>Tipo Giorno</label><select class="form-control" onchange="updateDraftDay(${idx}, 'mode', this.value)"><option value="SPETTACOLI" ${item.mode === 'SPETTACOLI' ? 'selected' : ''}>Spettacoli</option><option value="FAMILY_DAY" ${item.mode === 'FAMILY_DAY' ? 'selected' : ''}>Family Day</option><option value="RIPOSO" ${item.mode === 'RIPOSO' ? 'selected' : ''}>Riposo</option><option value="ARRIVO_ALLESTIMENTO" ${item.mode === 'ARRIVO_ALLESTIMENTO' ? 'selected' : ''}>Arrivo / Allestimento</option><option value="SMONTAGGIO_PARTENZA" ${item.mode === 'SMONTAGGIO_PARTENZA' ? 'selected' : ''}>Smontaggio / Partenza</option></select></div>
                         <div class="form-group" style="margin:0;"><label>N° Spettacoli</label><input type="number" min="0" max="4" class="form-control" value="${item.showsCount}" onchange="updateDraftDay(${idx}, 'showsCount', parseInt(this.value,10)||0)"></div>
                         <div class="form-group" style="margin:0; grid-column: span 2;"><label>Orari / Note</label><input type="text" class="form-control" value="${item.times}" onchange="updateDraftDay(${idx}, 'times', this.value)"></div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         function updateDraftDay(idx, field, val) {
@@ -1653,19 +1641,25 @@
         }
 
         function updateTourSummary() {
-            const city = document.getElementById('tour-city-input').value.trim() || "Comune", arrIso = document.getElementById('tour-arrival-date').value, stIso = document.getElementById('tour-start-date').value, enIso = document.getElementById('tour-end-date').value, depIso = document.getElementById('tour-departure-date').value;
+            const city = document.getElementById('tour-city-input').value.trim() || "Comune";
+            const pop = Math.max(500, parseInt(document.getElementById('tour-population-input').value, 10) || 15000);
+            const arrIso = document.getElementById('tour-arrival-date').value, depIso = document.getElementById('tour-departure-date').value;
             const dailyFee = Math.max(0, parseFloat(document.getElementById('tour-daily-soil-fee').value) || 85);
             const totalDays = draftDays.length || 1, totalShows = draftDays.reduce((acc, d) => acc + (d.mode === 'RIPOSO' ? 0 : (d.showsCount || 0)), 0);
+            const holidaysCount = draftDays.filter(d => getItalianHolidayName(d.date)).length;
             const soilTotal = totalDays * dailyFee, grandTotalCost = soilTotal + totalDays * 45 + totalShows * 35;
-            document.getElementById('rep-total-days').innerText = `${totalDays} gg`; document.getElementById('rep-total-shows').innerText = `${totalShows}`; document.getElementById('rep-total-costs').innerText = `€ ${grandTotalCost.toFixed(2)}`;
-            document.getElementById('tour-report-preview').innerHTML = `<strong>COMUNE DI ${city.toUpperCase()}</strong> • ${formatItDate(arrIso)} &rarr; ${formatItDate(depIso)} (${totalDays} gg, ${totalShows} spett.) • Canone: <strong>€ ${soilTotal.toFixed(2)}</strong>`;
+            document.getElementById('rep-total-days').innerText = `${totalDays} gg`;
+            document.getElementById('rep-total-shows').innerText = `${totalShows}`;
+            document.getElementById('rep-total-costs').innerText = `€ ${grandTotalCost.toFixed(2)}`;
+            document.getElementById('tour-report-preview').innerHTML = `<strong>COMUNE DI ${city.toUpperCase()}</strong> (${pop.toLocaleString('it-IT')} ab.) • ${formatItDate(arrIso)} &rarr; ${formatItDate(depIso)} (${totalDays} gg, ${totalShows} spett., ${holidaysCount} feste rosse) • Canone: <strong>€ ${soilTotal.toFixed(2)}</strong>`;
         }
 
         function confirmTourPlan() {
             const city = document.getElementById('tour-city-input').value.trim(), location = document.getElementById('tour-location-input').value.trim();
+            const population = Math.max(500, parseInt(document.getElementById('tour-population-input').value, 10) || 15000);
             if (!city || !location) return showToast("Inserisci Comune/Città e Area!", "error");
             updateTourSummary();
-            const tourObj = { city, location, arrivalDate: document.getElementById('tour-arrival-date').value, startDate: document.getElementById('tour-start-date').value, endDate: document.getElementById('tour-end-date').value, departureDate: document.getElementById('tour-departure-date').value, dailySoilFee: parseFloat(document.getElementById('tour-daily-soil-fee').value) || 85, days: draftDays.length, status: "PIANIFICATA", confirmed: true, schedule: JSON.parse(JSON.stringify(draftDays)) };
+            const tourObj = { city, location, population, arrivalDate: document.getElementById('tour-arrival-date').value, startDate: document.getElementById('tour-start-date').value, endDate: document.getElementById('tour-end-date').value, departureDate: document.getElementById('tour-departure-date').value, dailySoilFee: parseFloat(document.getElementById('tour-daily-soil-fee').value) || 85, days: draftDays.length, status: "PIANIFICATA", confirmed: true, schedule: JSON.parse(JSON.stringify(draftDays)) };
             const existingIdx = gameState.tours.findIndex(t => t.city.toLowerCase() === city.toLowerCase());
             if (existingIdx >= 0) { tourObj.status = gameState.tours[existingIdx].status; gameState.tours[existingIdx] = tourObj; } else gameState.tours.unshift(tourObj);
             const newComMail = buildComuneMailFromTour(tourObj, gameState.office);
@@ -1684,7 +1678,7 @@
             const found = gameState.tours.find(t => t.city.toLowerCase() === city.toLowerCase()); if (!found) return;
             gameState.tours.forEach(t => { if (t.status === "SULLA PIAZZA") t.status = "COMPLETATA"; });
             found.status = "SULLA PIAZZA"; gameState.piazza = found.city; gameState.realDate = found.arrivalDate; gameState.plannedDepartureDate = found.departureDate;
-            gameState.overstayDaysSent = 0; gameState.piazzaDaysAllowed = Math.max(1, found.days); gameState.piazzaDayElapsed = 1; gameState.activeDaySchedule = found.schedule || [];
+            gameState.overstayDaysSent = 0; gameState.prorogaDaysActive = 0; gameState.piazzaDaysAllowed = Math.max(1, found.days); gameState.piazzaDayElapsed = 1; gameState.activeDaySchedule = found.schedule || [];
             gameState.activeShowIndex = 0; gameState.showsToday = [createEmptyShowBucket("1° Spettacolo"), createEmptyShowBucket("2° Spettacolo")];
             syncLegacyShowFieldsFromActive(); syncSiaePostShowMailWithIncassi(); updateHeader(); renderPiazzeTable(); generateClient();
             showToast(`Arrivo comunicato nel Comune di ${found.city}!`, "success");
@@ -1696,12 +1690,13 @@
                 const comMail = (gameState.pecEmails || []).find(m => m.kind === "COMUNE" && m.city.toLowerCase() === t.city.toLowerCase());
                 let pecTag = '<span class="status-tag warn">PEC BOZZA</span>';
                 if (comMail) pecTag = comMail.status === "PAGATA" ? '<span class="status-tag ok">COMUNE OK</span>' : (comMail.status === "INVIATA" ? '<span class="status-tag warn">DA SALDARE</span>' : pecTag);
-                return `<tr><td><strong>Comune di ${t.city}</strong><br><span style="font-size:0.72rem; color:var(--text-muted);">${t.location}</span></td><td style="font-family:'JetBrains Mono', monospace; font-size:0.74rem;">${formatItDate(t.arrivalDate)} &rarr; ${formatItDate(t.departureDate)} (${t.days}gg)</td><td>${pecTag}</td><td><button class="btn-outline" onclick="loadTourIntoEditor(${idx})">Modifica</button></td></tr>`;
+                return `<tr><td><strong>Comune di ${t.city}</strong><br><span style="font-size:0.72rem; color:var(--text-muted);">${t.location}</span></td><td style="font-family:'JetBrains Mono', monospace; font-size:0.74rem;">${formatItDate(t.arrivalDate)} &rarr; ${formatItDate(t.departureDate)} (${t.days}gg)<br><span style="color:var(--accent-gold);">${Number(t.population || 15000).toLocaleString('it-IT')} abitanti</span></td><td>${pecTag}</td><td><button class="btn-outline" onclick="loadTourIntoEditor(${idx})">Modifica</button></td></tr>`;
             }).join('');
         }
         function loadTourIntoEditor(idx) {
             const t = gameState.tours[idx]; if (!t) return;
             document.getElementById('tour-city-input').value = t.city; document.getElementById('tour-location-input').value = t.location;
+            document.getElementById('tour-population-input').value = t.population || 15000;
             document.getElementById('tour-arrival-date').value = t.arrivalDate; document.getElementById('tour-start-date').value = t.startDate;
             document.getElementById('tour-end-date').value = t.endDate; document.getElementById('tour-departure-date').value = t.departureDate;
             document.getElementById('tour-daily-soil-fee').value = t.dailySoilFee || 85;
@@ -1776,8 +1771,7 @@
             if (type.endsWith('_rid') && !gameState.currentClient.hasPromoVoucher && delta > 0) return showToast("Il cliente non ha presentato il tagliando ridotto!", "error");
             if (delta > 0 && gameState.seatsSold + getSelectedTicketsCount() + 1 > MAX_CAPACITY) return showToast(`Capienza massima (${MAX_CAPACITY} posti) raggiunta!`, "error");
             gameState.ticketCounts[type] = Math.max(0, gameState.ticketCounts[type] + delta);
-            document.getElementById('cnt-' + type).innerText = gameState.ticketCounts[type];
-            calcOrderTotal();
+            document.getElementById('cnt-' + type).innerText = gameState.ticketCounts[type]; calcOrderTotal();
         }
 
         function calcOrderTotal() {
@@ -1848,7 +1842,7 @@
             gameState.cassa += total; bucket.revenue += total; bucket.seatsSold += totalQty;
             gameState.stockInteri -= reqInt; gameState.stockRidotti -= reqRid; gameState.bureaucracy.undeclaredGross += total;
             syncLegacyShowFieldsFromActive();
-            addTransaction("ENTRATA", `Vendita ${totalQty} Biglietti (${gameState.activeShowIndex + 1}° Spett. • ${gameState.piazza})`, total);
+            addTransaction("ENTRATA", `Vendita ${totalQty} Biglietti (${gameState.activeShowIndex + 1}° Spett. ${getActiveShowTimeLabel()} • ${gameState.piazza})`, total);
             syncSiaePostShowMailWithIncassi(); updateHeader();
             const now = new Date();
             document.getElementById('receipt-siae-code').innerText = "SIGILLO SIAE ROTOLO: " + gameState.siaeSealCode;
